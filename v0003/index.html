@@ -1,0 +1,3501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="../" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hedge Web Arcade</title>
+
+  <style>
+    :root {
+      --background: #f5f7fa;
+      --text: #222;
+      --header: #ffffff;
+      --card: #ffffff;
+      --secondary-text: #666;
+      --button: #0078ff;
+      --button-hover: #005fcc;
+      --shadow: rgba(0,0,0,0.06);
+      --label-bg: #e8f1ff;
+      --label-text: #0066cc;
+    }
+
+    body.dark-mode {
+      --background: #111318;
+      --text: #f1f1f1;
+      --header: #1a1d24;
+      --card: #1b1f27;
+      --secondary-text: #aaa;
+      --button: #1687ff;
+      --button-hover: #006bd6;
+      --shadow: rgba(0,0,0,0.35);
+      --label-bg: #182b40;
+      --label-text: #65aaff;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--background);
+      color: var(--text);
+      transition: background 0.25s, color 0.25s;
+    }
+
+    header {
+      background: var(--header);
+      padding: 30px 40px;
+      box-shadow: 0 2px 10px var(--shadow);
+      text-align: center;
+      position: relative;
+    }
+
+    .logo {
+      display: block;
+      width: 180px;
+      max-width: 70%;
+      height: auto;
+      margin: 0 auto 15px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 2.4rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    p.subtitle {
+      margin-top: 8px;
+      font-size: 1.1rem;
+      color: var(--secondary-text);
+    }
+
+    .theme-toggle {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      border: none;
+      background: var(--button);
+      color: white;
+      padding: 10px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: background 0.2s, transform 0.2s;
+    }
+
+    .theme-toggle:hover {
+      background: var(--button-hover);
+      transform: translateY(-2px);
+    }
+
+    .section-title {
+      text-align: center;
+      margin: 40px 0 10px;
+      font-size: 1.9rem;
+      color: var(--text);
+    }
+
+    .section-description {
+      text-align: center;
+      margin: 0 auto 10px;
+      color: var(--secondary-text);
+      max-width: 750px;
+    }
+
+    .arcade-tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      max-width: 1020px;
+      margin: 24px auto 0;
+      padding: 0 24px;
+    }
+
+    .arcade-tools input,
+    .arcade-tools select,
+    .arcade-tools button {
+      min-height: 42px;
+      border: 1px solid #c9ced8;
+      border-radius: 8px;
+      padding: 9px 13px;
+      background: var(--card);
+      color: var(--text);
+      font: inherit;
+    }
+
+    .arcade-tools input {
+      flex: 1 1 240px;
+      max-width: 420px;
+    }
+
+    .arcade-tools button {
+      cursor: pointer;
+      border-color: var(--button);
+      background: var(--button);
+      color: white;
+      font-weight: 600;
+    }
+
+    .arcade-tools button[aria-pressed="true"] {
+      background: var(--button-hover);
+      outline: 2px solid var(--button);
+      outline-offset: 2px;
+    }
+
+    .card-library-actions { display: flex; justify-content: center; margin-top: 12px; }
+    .favorite-button { border: 1px solid #52614f; border-radius: 7px; padding: 7px 11px; background: #202a22; color: #dce9dc; font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; }
+    .favorite-button[aria-pressed="true"] { color: #d8f59c; border-color: #76b900; background: #30451f; }
+    .favorite-button:focus-visible, .library-sidebar-link:focus-visible { outline: 2px solid #a6e34a; outline-offset: 2px; }
+
+    .game-count {
+      flex-basis: 100%;
+      margin: 0;
+      text-align: center;
+      color: var(--secondary-text);
+      font-size: 0.9rem;
+    }
+
+    .no-games {
+      display: none;
+      grid-column: 1 / -1;
+      text-align: center;
+      color: var(--secondary-text);
+      padding: 30px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 25px;
+      padding: 25px 40px 40px;
+      max-width: 1100px;
+      margin: auto;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 25px;
+      text-align: center;
+      box-shadow: 0 4px 12px var(--shadow);
+      transition: transform 0.2s, box-shadow 0.2s, background 0.25s;
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 8px 20px var(--shadow);
+    }
+
+    .card-image {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: 9px;
+      margin: 0 0 16px;
+      background: #111713;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 1.4rem;
+      color: var(--text);
+    }
+
+    .card p {
+      color: var(--secondary-text);
+      margin: 10px 0 0;
+    }
+
+    .stability-note {
+      margin-top: 10px !important;
+      padding: 9px 11px;
+      border: 1px solid #8a6b32;
+      border-radius: 7px;
+      background: rgba(138,107,50,.14);
+      color: #e7c77f !important;
+      font-size: .82rem !important;
+      line-height: 1.45;
+    }
+
+    .device-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 10px 7px 0 0;
+      padding: 6px 9px;
+      border: 1px solid #527b2e;
+      border-radius: 6px;
+      background: rgba(118,185,0,.13);
+      color: #a9e66a;
+      font-size: .74rem;
+      font-weight: 800;
+      letter-spacing: .2px;
+    }
+
+    body:not(.dark-mode) .device-label {
+      background: #edf6e5;
+      border-color: #c4d9b5;
+      color: #456d1d;
+    }
+
+    .creator-label {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: var(--label-bg);
+      color: var(--label-text);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .card a {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 10px 18px;
+      background: var(--button);
+      color: white;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+
+    .card a:hover {
+      background: var(--button-hover);
+    }
+
+    .card a.report-link {
+      display: inline-block;
+      margin: 10px 0 0 8px;
+      padding: 6px 2px;
+      background: transparent;
+      color: var(--secondary-text);
+      text-decoration: underline;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .card a.report-link:hover {
+      background: transparent;
+      color: var(--button);
+    }
+
+    .status {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 7px 12px;
+      border-radius: 6px;
+      background: #333;
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    body.dark-mode .status {
+      background: #333842;
+      color: #ddd;
+    }
+
+    .credits {
+      max-width: 900px;
+      margin: 40px auto;
+      padding: 20px;
+      text-align: center;
+      color: var(--secondary-text);
+    }
+
+    .credits h2 {
+      font-size: 1.6rem;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    footer {
+      text-align: center;
+      padding: 25px;
+      color: var(--secondary-text);
+      font-size: 0.9rem;
+      margin-top: 40px;
+    }
+
+    @media (max-width: 600px) {
+      header {
+        padding: 70px 20px 30px;
+      }
+
+      .logo {
+        width: 140px;
+      }
+
+      .theme-toggle {
+        top: 15px;
+        right: 15px;
+      }
+
+      .grid {
+        padding: 20px;
+      }
+    }
+  
+    .game-cover {
+      display: block;
+      width: calc(100% + 50px);
+      height: 180px;
+      margin: -25px -25px 18px;
+      object-fit: cover;
+      border-radius: 12px 12px 0 0;
+      background: #252a34;
+    }
+
+    @media (max-width: 600px) {
+      .game-cover { height: 190px; }
+    }
+
+    /* Hedge Web Arcade: Steam-inspired layout with NVIDIA-style green accents */
+    :root {
+      --background: #101411;
+      --text: #edf3ed;
+      --header: #171d19;
+      --card: #1b231e;
+      --secondary-text: #a0afa4;
+      --button: #76b900;
+      --button-hover: #5f9500;
+      --shadow: rgba(0,0,0,0.35);
+      --label-bg: #293a20;
+      --label-text: #b5e477;
+    }
+
+    body, body.dark-mode {
+      --background: #101411;
+      --text: #edf3ed;
+      --header: #171d19;
+      --card: #1b231e;
+      --secondary-text: #a0afa4;
+      --button: #76b900;
+      --button-hover: #5f9500;
+      --shadow: rgba(0,0,0,0.35);
+      --label-bg: #293a20;
+      --label-text: #b5e477;
+      background: var(--background);
+      color: var(--text);
+    }
+
+    header {
+      min-height: 76px;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 18px;
+      padding: 12px 28px;
+      text-align: left;
+      background: #171d19;
+      border-bottom: 1px solid #2c382f;
+      box-shadow: 0 4px 18px rgba(0,0,0,.22);
+      position: relative;
+      z-index: 5;
+    }
+
+    header .logo {
+      width: 48px;
+      max-width: 48px;
+      height: 48px;
+      object-fit: contain;
+      margin: 0;
+    }
+
+    header h1 {
+      color: #f3f7f3;
+      font-size: 1.55rem;
+      letter-spacing: -.4px;
+    }
+
+    header .subtitle {
+      margin: 3px 0 0;
+      color: #9eaca1;
+      font-size: .88rem;
+    }
+
+    header .theme-toggle {
+      top: 18px;
+      right: 24px;
+      background: #28342b;
+      border: 1px solid #425342;
+      color: #d7e8d4;
+    }
+
+    header .theme-toggle:hover {
+      background: #354737;
+    }
+
+    .sidebar {
+      position: fixed;
+      z-index: 4;
+      top: 77px;
+      bottom: 0;
+      left: 0;
+      width: 218px;
+      box-sizing: border-box;
+      padding: 25px 14px;
+      background: #171d19;
+      border-right: 1px solid #2c382f;
+      overflow-y: auto;
+    }
+
+    .sidebar-heading {
+      margin: 0 12px 12px;
+      color: #78877b;
+      font-size: .72rem;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+    }
+
+    .sidebar-link {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 11px 12px;
+      margin: 3px 0;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: #bdc9bf;
+      text-align: left;
+      text-decoration: none;
+      font: inherit;
+      font-size: .93rem;
+      cursor: pointer;
+    }
+
+    .sidebar-link:hover,
+    .sidebar-link.active {
+      background: #29352b;
+      color: #a9e35b;
+    }
+
+    .sidebar-divider {
+      height: 1px;
+      background: #2c382f;
+      margin: 18px 8px;
+    }
+
+    .library-sidebar-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .library-sidebar-link[aria-pressed="true"] {
+      background: #29352b;
+      color: #a9e35b;
+      box-shadow: inset 3px 0 #76b900;
+    }
+
+    .sidebar-count {
+      min-width: 22px;
+      padding: 2px 6px;
+      border-radius: 12px;
+      background: #29352b;
+      color: #a9e35b;
+      text-align: center;
+      font-size: .72rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    body:not(.dark-mode) .sidebar-count {
+      background: #e9f2e4;
+      color: #456d1d;
+    }
+
+    .sidebar-note {
+      margin: 35px 10px 0;
+      color: #7e927f;
+      font-size: .75rem;
+      font-weight: 800;
+      line-height: 1.8;
+      letter-spacing: 1px;
+    }
+
+    .sidebar-note span {
+      color: #657267;
+      font-size: .62rem;
+      letter-spacing: .7px;
+    }
+
+    .featured {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(300px, .95fr);
+      align-items: stretch;
+      gap: 26px;
+      min-height: 320px;
+      margin: 28px 34px 28px 252px;
+      padding: 34px;
+      overflow: hidden;
+      border: 1px solid #40543d;
+      border-radius: 15px;
+      background: radial-gradient(ellipse at 8% 10%, rgba(118,185,0,.19), transparent 43%), linear-gradient(115deg, #202d23 0%, #151e18 62%, #101611 100%);
+      box-shadow: 0 16px 38px rgba(0,0,0,.3);
+    }
+    .featured-copy { position: relative; z-index: 2; align-self: center; max-width: 650px; }
+    .featured-kicker { display: inline-flex; align-items: center; gap: 9px; color: #b7e879; font-size: .72rem; font-weight: 900; letter-spacing: 1.8px; }
+    .featured-live-dot { width: 8px; height: 8px; border-radius: 50%; background: #8bd332; box-shadow: 0 0 12px rgba(139,211,50,.8); }
+    .featured h2 { margin: 16px 0 12px; color: #f4f8f2; font-size: clamp(1.8rem, 3.2vw, 2.8rem); line-height: 1.08; letter-spacing: -.8px; }
+    .featured p { max-width: 560px; color: #bdc9bd; line-height: 1.65; font-size: .98rem; }
+    .featured-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+    .featured-tags span { padding: 6px 9px; border: 1px solid #465746; border-radius: 5px; background: rgba(16,25,17,.55); color: #c8d8c5; font-size: .66rem; font-weight: 900; letter-spacing: .8px; }
+    .featured-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 24px; }
+    .featured .featured-play, .featured-details { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; box-sizing: border-box; margin: 0; padding: 12px 18px; border: 1px solid #76b900; border-radius: 7px; font-size: .82rem; font-weight: 900; letter-spacing: .5px; text-decoration: none; cursor: pointer; }
+    .featured .featured-play { background: #76b900; color: #10170b; }
+    .featured .featured-play:hover { background: #91d52b; }
+    .featured-details { background: rgba(20,29,22,.7); color: #e2efdf; border-color: #526650; }
+    .featured-details:hover { border-color: #91d52b; color: #b9ec78; }
+    .featured-art { position: relative; min-height: 250px; overflow: hidden; border: 1px solid rgba(180,220,150,.22); border-radius: 11px; background: #101713; box-shadow: 0 12px 30px rgba(0,0,0,.32); }
+    .featured-art img { display: block; width: 100%; height: 100%; min-height: 250px; object-fit: cover; opacity: .9; transition: transform .45s ease; }
+    .featured:hover .featured-art img { transform: scale(1.035); }
+    .featured-art::after { content: ""; position: absolute; inset: 35% 0 0; background: linear-gradient(transparent, rgba(8,13,9,.78)); pointer-events: none; }
+    .featured-art-caption { position: absolute; z-index: 1; right: 14px; bottom: 13px; color: #e9f4e5; font-size: .68rem; font-weight: 900; letter-spacing: 1.5px; text-shadow: 0 2px 8px #000; }
+    .featured-rotation-controls { display: inline-flex; align-items: center; gap: 7px; margin-left: 4px; color: #b8c7b8; font-size: .76rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .featured-rotation-controls button { width: 30px; height: 30px; padding: 0; border: 1px solid #526650; border-radius: 6px; background: rgba(20,29,22,.7); color: #e2efdf; font: inherit; font-size: 1.2rem; line-height: 1; cursor: pointer; }
+    .featured-rotation-controls button:hover { border-color: #91d52b; color: #b9ec78; }
+    body:not(.dark-mode) .featured-rotation-controls { color: #536455; }
+    body:not(.dark-mode) .featured-rotation-controls button { background: rgba(255,255,255,.8); color: #334532; border-color: #b9c9b3; }
+
+    body:not(.dark-mode) {
+      --background: #edf1ed;
+      --text: #1c261e;
+      --header: #ffffff;
+      --card: #ffffff;
+      --secondary-text: #5d6b60;
+      --button: #5f9500;
+      --button-hover: #4d7a00;
+      --shadow: rgba(20,35,20,.10);
+      --label-bg: #e6f1dc;
+      --label-text: #456d1d;
+      background: var(--background);
+      color: var(--text);
+    }
+
+    body:not(.dark-mode) header,
+    body:not(.dark-mode) .sidebar {
+      background: #ffffff;
+      border-color: #d7dfd7;
+    }
+
+    body:not(.dark-mode) header h1,
+    body:not(.dark-mode) .section-title,
+    body:not(.dark-mode) .card h2 {
+      color: #1c261e;
+    }
+
+    body:not(.dark-mode) header .subtitle,
+    body:not(.dark-mode) .section-description,
+    body:not(.dark-mode) .card p {
+      color: #5d6b60;
+    }
+
+    body:not(.dark-mode) .sidebar-link {
+      color: #455448;
+    }
+
+    body:not(.dark-mode) .sidebar-link:hover,
+    body:not(.dark-mode) .sidebar-link.active {
+      background: #e9f2e4;
+      color: #456d1d;
+    }
+
+    body:not(.dark-mode) .featured {
+      background: radial-gradient(ellipse at 8% 10%, rgba(118,185,0,.13), transparent 43%), linear-gradient(115deg, #e4eedf, #f7faf5);
+      border-color: #c5d7bd;
+    }
+    body:not(.dark-mode) .featured h2 { color: #1c2a1d; }
+    body:not(.dark-mode) .featured p { color: #536455; }
+    body:not(.dark-mode) .featured-tags span { background: rgba(255,255,255,.7); color: #43583e; border-color: #c4d2bf; }
+    body:not(.dark-mode) .featured-details { background: rgba(255,255,255,.7); color: #334532; border-color: #b9c9b3; }
+
+      background: linear-gradient(110deg, #e1ecd9, #f8fbf7);
+      border-color: #c9d9c5;
+    }
+
+    body:not(.dark-mode) .featured h2 {
+      color: #1c261e;
+    }
+
+    body:not(.dark-mode) .featured p {
+      color: #536355;
+    }
+
+    body:not(.dark-mode) .featured-art {
+      opacity: .75;
+    }
+
+    body:not(.dark-mode) .arcade-tools input,
+    body:not(.dark-mode) .arcade-tools select {
+      background: #fff;
+      color: #1c261e;
+      border-color: #cbd6cc;
+    }
+
+    body:not(.dark-mode) .card {
+      background: #fff;
+      border-color: #dce5dc;
+    }
+
+    body:not(.dark-mode) .credits {
+      border-color: #d7dfd7;
+    }
+
+    .section-title {
+      margin: 34px 34px 8px 252px;
+      text-align: left;
+      color: #eef5ed;
+      font-size: 1.65rem;
+      letter-spacing: .3px;
+    }
+
+    .section-description {
+      margin: 0 34px 10px 252px;
+      max-width: 900px;
+      text-align: left;
+      color: #9eaca1;
+    }
+
+    .arcade-tools {
+      justify-content: flex-start;
+      max-width: none;
+      margin: 18px 34px 0 252px;
+      padding: 0;
+    }
+
+    .arcade-tools input,
+    .arcade-tools select {
+      border-color: #344238;
+      background: #1a211c;
+      color: #e4ece4;
+    }
+
+    .arcade-tools input:focus,
+    .arcade-tools select:focus {
+      outline: 2px solid #76b900;
+      outline-offset: 1px;
+    }
+
+    .arcade-tools button {
+      background: #76b900;
+      color: #10170b;
+      border-color: #76b900;
+    }
+
+    .arcade-tools button:hover {
+      background: #91d52b;
+    }
+
+    .arcade-tools button[aria-pressed="true"] {
+      background: #91d52b;
+      color: #10170b;
+    }
+
+    .grid {
+      max-width: none;
+      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+      gap: 18px;
+      padding: 22px 34px 42px 252px;
+      margin: 0;
+    }
+
+    .card {
+      padding: 18px;
+      border: 1px solid #2d3a30;
+      border-radius: 10px;
+      background: #1b231e;
+      text-align: left;
+      box-shadow: 0 5px 18px rgba(0,0,0,.18);
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: #638a3d;
+      box-shadow: 0 12px 25px rgba(0,0,0,.3);
+    }
+
+    .card h2 {
+      color: #edf4ed;
+      font-size: 1.12rem;
+      line-height: 1.3;
+    }
+
+    .card p {
+      color: #a3b0a5;
+      line-height: 1.5;
+      font-size: .92rem;
+    }
+
+    .card .game-cover {
+      width: calc(100% + 36px);
+      height: 150px;
+      margin: -18px -18px 16px;
+      border-radius: 10px 10px 0 0;
+    }
+
+    .creator-label {
+      background: #293a20;
+      color: #b5e477;
+      font-size: .75rem;
+    }
+
+    .card a:not(.report-link) {
+      background: #76b900;
+      color: #10170b;
+      border-radius: 6px;
+      padding: 9px 14px;
+      font-size: .85rem;
+    }
+
+    .card a:not(.report-link):hover {
+      background: #91d52b;
+    }
+
+    .card a.report-link {
+      color: #9eaca1;
+      font-size: .82rem;
+    }
+
+    .card a.report-link:hover {
+      color: #a9e35b;
+    }
+
+    .credits {
+      margin: 30px 34px 30px 252px;
+      max-width: 950px;
+      text-align: left;
+      border-top: 1px solid #2c382f;
+    }
+
+    footer {
+      margin-left: 218px;
+      color: #748176;
+      border-top: 1px solid #273329;
+    }
+
+    @media (max-width: 800px) {
+      .sidebar {
+        position: static;
+        width: auto;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px;
+        padding: 10px 14px;
+        border-right: 0;
+        border-bottom: 1px solid #2c382f;
+      }
+
+      .sidebar-heading,
+      .sidebar-divider,
+      .sidebar-note {
+        display: none;
+      }
+
+      .sidebar-link {
+        width: auto;
+        padding: 8px 10px;
+        font-size: .82rem;
+      }
+
+      .featured,
+      .section-title,
+      .section-description,
+      .arcade-tools,
+      .credits {
+        margin-left: 18px;
+        margin-right: 18px;
+      }
+
+      .featured {
+        padding: 22px;
+      }
+
+      .featured { grid-template-columns: 1fr; gap: 20px; }
+      .featured-art { min-height: 190px; }
+      .featured-art img { min-height: 190px; max-height: 230px; }
+
+      .grid {
+        padding: 20px 18px 36px;
+        grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      }
+
+      footer {
+        margin-left: 0;
+      }
+    }
+
+    @media (max-width: 520px) {
+      header {
+        padding: 14px 16px;
+        gap: 10px;
+      }
+
+      header .logo {
+        width: 40px;
+        height: 40px;
+      }
+
+      header h1 {
+        font-size: 1.1rem;
+      }
+
+      header .subtitle {
+        display: none;
+      }
+
+      header .theme-toggle {
+        position: static;
+        margin-left: auto;
+        padding: 8px 10px;
+        font-size: .78rem;
+      }
+
+      .featured {
+        margin-top: 18px;
+        min-height: 0;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+  
+
+    /* Steam-style game detail view */
+    .details-dialog {
+      width: min(900px, calc(100% - 32px));
+      max-width: 900px;
+      max-height: min(88vh, 900px);
+      padding: 0;
+      overflow: auto;
+      border: 1px solid #435344;
+      border-radius: 14px;
+      background: #171f19;
+      color: #edf4ed;
+      box-shadow: 0 24px 80px rgba(0,0,0,.65);
+    }
+    .details-dialog::backdrop { background: rgba(0,0,0,.78); backdrop-filter: blur(5px); }
+    .details-hero { position: relative; min-height: 260px; background: #101713; }
+    .details-hero img { display: block; width: 100%; height: 320px; object-fit: cover; opacity: .9; }
+    .details-hero::after { content: ""; position: absolute; inset: 35% 0 0; background: linear-gradient(transparent, #171f19); pointer-events: none; }
+    .details-close { position: absolute; z-index: 2; top: 14px; right: 14px; width: 40px; height: 40px; border: 1px solid #647064; border-radius: 50%; background: rgba(12,18,13,.85); color: white; font-size: 1.4rem; cursor: pointer; }
+    .details-content { position: relative; margin-top: -54px; padding: 0 30px 30px; }
+    .details-content h2 { margin: 0 0 10px; font-size: clamp(1.6rem, 4vw, 2.3rem); }
+    .details-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px 0 20px; }
+    .details-description { color: #c1cec2; line-height: 1.65; white-space: pre-line; }
+    .research-facts { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; margin-top:18px; }
+    .research-fact { padding:13px 15px; border:1px solid #344638; border-radius:8px; background:rgba(35,52,38,.55); }
+    .research-fact strong { display:block; margin-bottom:5px; color:#a9e35b; font-size:.72rem; letter-spacing:1px; text-transform:uppercase; }
+    .research-fact span { color:#d2ded3; line-height:1.45; }
+    .research-summary { margin-top:16px; color:#c1cec2; line-height:1.65; }
+    .research-source { display:inline-block; margin-top:12px; color:#a9e35b; font-size:.88rem; font-weight:700; }
+    .research-source:hover { color:#d0ff8c; }
+    .details-section-title { margin: 24px 0 8px; color: #a9e35b; font-size: .78rem; letter-spacing: 1.4px; text-transform: uppercase; }
+    .details-notes { color: #c1cec2; line-height: 1.6; }
+    .details-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+    .details-play, .details-report { display: inline-block; padding: 12px 20px; border-radius: 7px; font-weight: 800; text-decoration: none; }
+    .details-play { border: 0; background: #76b900; color: #10170b; cursor: pointer; }
+    .details-play:hover { background: #91d52b; }
+    .details-report { border: 1px solid #526253; color: #c6d3c7; }
+    .details-button { margin-top: 12px; margin-left: 8px; padding: 8px 12px; border: 1px solid #52614f; border-radius: 6px; background: #263329; color: #dce9dc; font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; }
+    .details-button:hover { border-color: #76b900; color: #b8eb71; }
+    .details-button:focus-visible, .details-close:focus-visible, .details-play:focus-visible { outline: 2px solid #a6e34a; outline-offset: 3px; }
+    @media (max-width: 600px) {
+      .details-hero img { height: 210px; }
+      .details-content { padding: 0 18px 22px; }
+    }
+
+    /* Content advisory labels */
+    .content-warnings {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .content-warning {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 8px;
+      border: 1px solid #8b6334;
+      border-radius: 5px;
+      background: #352719;
+      color: #ffd28a;
+      font-size: .72rem;
+      font-weight: 800;
+      letter-spacing: .2px;
+    }
+
+    body:not(.dark-mode) .content-warning {
+      background: #fff2df;
+      border-color: #d8a45e;
+      color: #80501b;
+    }
+
+    #contentWarningDialog {
+      width: min(440px, calc(100% - 48px));
+      padding: 26px;
+      border: 1px solid #8b6334;
+      border-radius: 12px;
+      background: #171d19;
+      color: #edf3ed;
+      box-shadow: 0 20px 70px rgba(0,0,0,.65);
+    }
+
+    #contentWarningDialog::backdrop {
+      background: rgba(0,0,0,.78);
+      backdrop-filter: blur(3px);
+    }
+
+    #contentWarningDialog h2 {
+      margin: 0 0 10px;
+      color: #ffd28a;
+      font-size: 1.35rem;
+    }
+
+    #contentWarningDialog p {
+      color: #c0cbbf;
+      line-height: 1.55;
+    }
+
+    .warning-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .warning-actions button {
+      border: 1px solid #52634f;
+      border-radius: 6px;
+      padding: 10px 14px;
+      background: #29352b;
+      color: #edf3ed;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .warning-actions button.primary {
+      border-color: #a5ed55;
+      background: #a5ed55;
+      color: #14200e;
+    }
+
+    .warning-actions button:focus-visible {
+      outline: 3px solid #c2ff70;
+      outline-offset: 3px;
+    }
+
+    /* HEDGE ARCADE VISUAL REFRESH — 2026 */
+    :root {
+      color-scheme: dark;
+      --arcade-bg: #0b100d;
+      --arcade-panel: #121a15;
+      --arcade-card: #17221a;
+      --arcade-line: #2b3c2e;
+      --arcade-lime: #a5ed55;
+      --arcade-lime-bright: #c2ff70;
+      --arcade-muted: #a6b6a8;
+    }
+
+    body.dark-mode {
+      background:
+        radial-gradient(ellipse at 72% 0%, rgba(74, 130, 47, .16), transparent 34rem),
+        radial-gradient(ellipse at 0% 42%, rgba(39, 93, 54, .10), transparent 30rem),
+        var(--arcade-bg);
+      color: #f1f7ef;
+    }
+
+    body:not(.dark-mode) {
+      color-scheme: light;
+      --arcade-bg: #eef4ed;
+      --arcade-panel: #f8fbf7;
+      --arcade-card: #ffffff;
+      --arcade-line: #d6e2d3;
+      --arcade-lime: #4e861f;
+      --arcade-lime-bright: #3d7016;
+      --arcade-muted: #5e6d60;
+      background:
+        radial-gradient(ellipse at 72% 0%, rgba(142, 190, 105, .16), transparent 34rem),
+        var(--arcade-bg);
+    }
+
+    header {
+      min-height: 82px;
+      padding: 14px 30px;
+      gap: 15px;
+      background: rgba(17, 26, 20, .92);
+      border-bottom: 1px solid rgba(165, 237, 85, .18);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, .22);
+      backdrop-filter: blur(14px);
+    }
+
+    header .logo {
+      width: 52px;
+      height: 52px;
+      filter: drop-shadow(0 0 12px rgba(165, 237, 85, .22));
+    }
+
+    header h1 {
+      font-size: clamp(1.25rem, 2vw, 1.65rem);
+      font-weight: 850;
+      letter-spacing: -.7px;
+    }
+
+    header h1::first-letter { color: var(--arcade-lime-bright); }
+
+    header .subtitle {
+      color: #9eafa1;
+      font-size: .9rem;
+    }
+
+    header .theme-toggle {
+      border: 1px solid #405a3d;
+      border-radius: 999px;
+      padding: 10px 16px;
+      background: #1c2a20;
+      color: #dff4d5;
+      transition: transform .2s ease, border-color .2s ease, background .2s ease;
+    }
+
+    header .theme-toggle:hover {
+      transform: translateY(-2px);
+      border-color: var(--arcade-lime);
+      background: #263a29;
+    }
+
+    .sidebar {
+      background: rgba(17, 26, 20, .94);
+      border-right: 1px solid rgba(165, 237, 85, .13);
+      padding: 28px 14px;
+    }
+
+    .sidebar-heading {
+      color: #819783;
+      letter-spacing: 2px;
+    }
+
+    .sidebar-link {
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 12px 13px;
+      transition: background .18s ease, color .18s ease, border-color .18s ease, transform .18s ease;
+    }
+
+    .sidebar-link:hover {
+      transform: translateX(3px);
+      background: #1e2d21;
+      color: var(--arcade-lime-bright);
+    }
+
+    .sidebar-link.active {
+      background: linear-gradient(100deg, rgba(142, 207, 75, .2), rgba(142, 207, 75, .04));
+      border-color: rgba(165, 237, 85, .25);
+      color: var(--arcade-lime-bright);
+      box-shadow: inset 3px 0 0 var(--arcade-lime);
+    }
+
+    .featured {
+      position: relative;
+      min-height: 270px;
+      margin-top: 34px;
+      padding: 34px;
+      border: 1px solid rgba(165, 237, 85, .28);
+      border-radius: 20px;
+      background:
+        radial-gradient(ellipse at 82% 50%, rgba(124, 191, 67, .23), transparent 36%),
+        linear-gradient(115deg, #263c29 0%, #18271c 52%, #101812 100%);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255,255,255,.04);
+    }
+
+    .featured-copy { max-width: 660px; }
+
+    .featured-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 11px;
+      border: 1px solid rgba(165, 237, 85, .28);
+      border-radius: 999px;
+      background: rgba(165, 237, 85, .09);
+      color: var(--arcade-lime-bright);
+      font-size: .7rem;
+      letter-spacing: 2px;
+    }
+
+    .featured-kicker::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--arcade-lime-bright);
+      box-shadow: 0 0 12px var(--arcade-lime);
+    }
+
+    .featured h2 {
+      max-width: 620px;
+      margin: 16px 0 10px;
+      font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+      letter-spacing: -1px;
+      line-height: 1.06;
+      text-wrap: balance;
+    }
+
+    .featured p {
+      max-width: 560px;
+      color: #c0d0c1;
+      font-size: 1rem;
+    }
+
+    .featured a {
+      border-radius: 9px;
+      padding: 13px 20px;
+      background: linear-gradient(135deg, #c0ff75, #86cb3e);
+      box-shadow: 0 7px 22px rgba(125, 190, 62, .2);
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .featured a:hover {
+      transform: translateY(-2px);
+      background: linear-gradient(135deg, #d1ff9a, #9be451);
+      box-shadow: 0 10px 28px rgba(125, 190, 62, .3);
+    }
+
+    .featured-art {
+      flex-basis: 38%;
+      min-height: 210px;
+      border: 1px solid rgba(205, 245, 181, .18);
+      background:
+        linear-gradient(135deg, rgba(10, 18, 12, .08), rgba(10, 18, 12, .65)),
+        repeating-linear-gradient(0deg, transparent 0 29px, rgba(190, 235, 164, .07) 30px),
+        repeating-linear-gradient(90deg, transparent 0 29px, rgba(190, 235, 164, .07) 30px),
+        radial-gradient(ellipse at 50% 45%, rgba(161, 225, 94, .42), transparent 56%),
+        linear-gradient(135deg, #304c31, #101812 78%);
+      box-shadow: inset 0 0 55px rgba(0,0,0,.38);
+    }
+
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      margin-top: 42px;
+      font-size: 1.75rem;
+      font-weight: 850;
+      letter-spacing: -.5px;
+    }
+
+    .section-title::before {
+      content: "";
+      width: 5px;
+      height: 27px;
+      border-radius: 8px;
+      background: var(--arcade-lime);
+      box-shadow: 0 0 16px rgba(165, 237, 85, .35);
+    }
+
+    .section-description { line-height: 1.65; }
+
+    .arcade-tools {
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .arcade-tools input,
+    .arcade-tools select {
+      min-height: 46px;
+      border: 1px solid var(--arcade-line);
+      border-radius: 11px;
+      background: var(--arcade-panel);
+      color: inherit;
+      transition: border-color .18s ease, box-shadow .18s ease;
+    }
+
+    .arcade-tools input:focus,
+    .arcade-tools select:focus {
+      outline: none;
+      border-color: var(--arcade-lime);
+      box-shadow: 0 0 0 3px rgba(165, 237, 85, .13);
+    }
+
+    .arcade-tools button {
+      min-height: 46px;
+      border: 1px solid var(--arcade-lime);
+      border-radius: 11px;
+      background: linear-gradient(135deg, #bdf779, #80bf3d);
+      color: #14200f;
+      font-weight: 800;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+
+    .arcade-tools button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 20px rgba(128, 191, 61, .2);
+    }
+
+    .game-count {
+      color: var(--arcade-muted);
+      text-align: left;
+      padding-left: 2px;
+    }
+
+    .grid {
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      gap: 21px;
+      padding-top: 25px;
+    }
+
+    .card {
+      position: relative;
+      overflow: hidden;
+      padding: 17px;
+      border: 1px solid var(--arcade-line);
+      border-radius: 15px;
+      background: linear-gradient(155deg, var(--arcade-card), color-mix(in srgb, var(--arcade-card), #000 13%));
+      box-shadow: 0 8px 24px rgba(0,0,0,.18);
+      transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(165, 237, 85, .65);
+      box-shadow: 0 18px 36px rgba(0,0,0,.3), 0 0 0 1px rgba(165, 237, 85, .08);
+    }
+
+    .card .game-cover,
+    .card .card-image {
+      width: calc(100% + 34px);
+      height: 166px;
+      margin: -17px -17px 17px;
+      border-radius: 14px 14px 0 0;
+      object-fit: cover;
+      background: #101812;
+      transition: transform .35s ease, filter .35s ease;
+    }
+
+    .card:hover .game-cover,
+    .card:hover .card-image {
+      filter: saturate(1.12) brightness(1.06);
+      transform: scale(1.025);
+    }
+
+    .card h2 {
+      margin-top: 2px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -.2px;
+    }
+
+    .card p {
+      min-height: 2.8em;
+      margin-top: 9px;
+      line-height: 1.55;
+    }
+
+    .creator-label {
+      margin-top: 13px;
+      padding: 6px 10px;
+      border: 1px solid rgba(165, 237, 85, .16);
+      border-radius: 999px;
+      background: rgba(133, 190, 81, .11);
+      color: var(--arcade-lime-bright);
+      font-size: .72rem;
+      letter-spacing: .15px;
+    }
+
+    .card a:not(.report-link) {
+      border-radius: 8px;
+      padding: 10px 15px;
+      background: linear-gradient(135deg, #bdf779, #80bf3d);
+      color: #14200f;
+      font-weight: 850;
+      transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+    }
+
+    .card a:not(.report-link):hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+      box-shadow: 0 7px 18px rgba(128, 191, 61, .2);
+    }
+
+    .card a.report-link {
+      margin-left: 5px;
+      color: var(--arcade-muted);
+    }
+
+    .card a.report-link:hover { color: var(--arcade-lime-bright); }
+
+    .credits {
+      max-width: none;
+      padding-top: 25px;
+      border-color: var(--arcade-line);
+      line-height: 1.7;
+    }
+
+    footer {
+      padding: 28px 20px;
+      border-color: var(--arcade-line);
+    }
+
+    body:not(.dark-mode) header,
+    body:not(.dark-mode) .sidebar {
+      background: rgba(248, 251, 247, .94);
+      border-color: #d6e2d3;
+    }
+
+    body:not(.dark-mode) header h1,
+    body:not(.dark-mode) .section-title,
+    body:not(.dark-mode) .card h2 { color: #1c2a1e; }
+
+    body:not(.dark-mode) header .subtitle,
+    body:not(.dark-mode) .section-description,
+    body:not(.dark-mode) .card p { color: #5e6d60; }
+
+    body:not(.dark-mode) .sidebar-link { color: #455448; }
+    body:not(.dark-mode) .sidebar-link:hover { background: #e8f2e3; color: #365e22; }
+    body:not(.dark-mode) .sidebar-link.active {
+      background: linear-gradient(100deg, #e1efd8, #f5faf1);
+      border-color: #c6ddb9;
+      color: #365e22;
+    }
+
+    body:not(.dark-mode) .featured {
+      background:
+        radial-gradient(ellipse at 82% 50%, rgba(124, 191, 67, .16), transparent 36%),
+        linear-gradient(115deg, #e0edd9, #f7fbf4 75%);
+      border-color: #c7dcbf;
+    }
+
+    body:not(.dark-mode) .featured h2 { color: #1c2a1e; }
+    body:not(.dark-mode) .featured p { color: #526553; }
+    body:not(.dark-mode) .featured-art { border-color: #c9ddc1; }
+    body:not(.dark-mode) .featured-art::after { color: #f4ffef; }
+    body:not(.dark-mode) .featured-kicker { color: #4e861f; }
+    body:not(.dark-mode) .card {
+      border-color: #d6e2d3;
+      box-shadow: 0 8px 22px rgba(40, 70, 35, .08);
+    }
+    body:not(.dark-mode) .card:hover {
+      border-color: #8ebd70;
+      box-shadow: 0 16px 30px rgba(40, 70, 35, .14);
+    }
+    body:not(.dark-mode) .creator-label {
+      background: #edf6e8;
+      border-color: #d7e9ce;
+      color: #456d1d;
+    }
+    body:not(.dark-mode) .arcade-tools input,
+    body:not(.dark-mode) .arcade-tools select {
+      background: #fff;
+      color: #1c2a1e;
+      border-color: #d1dfcc;
+    }
+
+    @media (max-width: 800px) {
+      header { position: relative; }
+      .sidebar { background: var(--arcade-panel); }
+      .featured { margin-top: 22px; }
+      .section-title { margin-top: 32px; }
+      .grid { grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); }
+    }
+
+    @media (max-width: 520px) {
+      .featured { padding: 22px; border-radius: 15px; }
+      .featured h2 { font-size: 1.75rem; }
+      .grid { gap: 15px; }
+      .card .game-cover,
+      .card .card-image { height: 190px; }
+      .game-count { text-align: center; }
+    }
+
+
+    /* Trending games: based on launches in this browser, not global analytics. */
+    .trending-section { margin: 24px 34px 34px 252px; padding: 22px; border: 1px solid #344536; border-radius: 13px; background: linear-gradient(120deg, rgba(118,185,0,.10), rgba(24,34,26,.72)); }
+    .trending-heading { display:flex; align-items:center; gap:10px; margin:0 0 6px; color:#edf5e9; font-size:1.3rem; }
+    .trending-subtitle { margin:0 0 16px; color:#9eaca1; font-size:.88rem; }
+    .trending-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; }
+    .trending-item { display:flex; align-items:center; gap:11px; min-width:0; padding:10px; border:1px solid #354638; border-radius:9px; background:rgba(13,20,15,.58); }
+    .trending-item img { width:76px; height:54px; flex:0 0 76px; object-fit:cover; border-radius:6px; background:#111; }
+    .trending-item-copy { min-width:0; flex:1; }
+    .trending-item-title { display:block; overflow:hidden; color:#edf5e9; font-size:.86rem; font-weight:800; text-overflow:ellipsis; white-space:nowrap; }
+    .trending-item-count { display:block; margin-top:4px; color:#a9c39d; font-size:.72rem; }
+    .trending-item button { margin-top:7px; padding:5px 9px; border:1px solid #76b900; border-radius:5px; background:#76b900; color:#11190c; font:inherit; font-size:.72rem; font-weight:800; cursor:pointer; }
+    .trending-empty { margin:0; padding:15px; border:1px dashed #50614e; border-radius:8px; color:#aebcaf; font-size:.9rem; }
+    body:not(.dark-mode) .trending-section { background:linear-gradient(120deg,#e8f2e1,#f8fbf6); border-color:#cadbc4; }
+    body:not(.dark-mode) .trending-heading,.trending-item-title { color:#1d2b1e; }
+    body:not(.dark-mode) .trending-subtitle,.trending-empty { color:#586957; }
+    body:not(.dark-mode) .trending-item { background:rgba(255,255,255,.8); border-color:#d1dfcc; }
+    body:not(.dark-mode) .trending-item-count { color:#567348; }
+    @media (max-width:800px) { .trending-section { margin:22px 18px 30px; } }
+    @media (max-width:520px) { .trending-section { padding:16px; } .trending-list { grid-template-columns:1fr; } }
+
+  
+    .compatibility-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 11px; }
+    .compatibility-tag { display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; border: 1px solid #46643a; border-radius: 5px; background: rgba(118,185,0,.12); color: #b9e987; font-size: .7rem; font-weight: 800; letter-spacing: .2px; }
+    body:not(.dark-mode) .compatibility-tag { background: #edf6e7; border-color: #c5d9b8; color: #456d1d; }
+
+    /* 2026 visual polish pass: clearer hierarchy, richer surfaces, and stronger focus states. */
+    :root {
+      --arcade-lime: #76b900;
+      --arcade-lime-bright: #b9f477;
+      --arcade-panel: #171f19;
+      --arcade-card: #1b251e;
+      --arcade-line: #354638;
+      --arcade-muted: #9eafa0;
+    }
+
+    body {
+      background:
+        radial-gradient(ellipse at 78% 0%, rgba(118,185,0,.075), transparent 34rem),
+        linear-gradient(180deg, #101611 0%, #0d120f 100%);
+      background-attachment: fixed;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(16px);
+      background: rgba(20, 28, 22, .94);
+    }
+
+    header h1 { letter-spacing: -.65px; }
+    header .logo { filter: drop-shadow(0 0 12px rgba(118,185,0,.16)); }
+
+    .sidebar {
+      background: linear-gradient(180deg, #171f19 0%, #121914 100%);
+      box-shadow: 12px 0 32px rgba(0,0,0,.12);
+    }
+
+    .sidebar-link {
+      border: 1px solid transparent;
+      transition: background .18s ease, color .18s ease, border-color .18s ease, transform .18s ease;
+    }
+    .sidebar-link:hover { transform: translateX(2px); }
+    .sidebar-link.active,
+    .library-sidebar-link[aria-pressed="true"] {
+      border-color: rgba(166,230,111,.18);
+      box-shadow: inset 3px 0 #76b900;
+    }
+
+    .featured {
+      isolation: isolate;
+      min-height: 350px;
+      border-color: rgba(151,205,119,.3);
+      background:
+        radial-gradient(ellipse at 12% 0%, rgba(118,185,0,.22), transparent 48%),
+        linear-gradient(115deg, #202e23 0%, #17221a 58%, #101711 100%);
+    }
+    .featured::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: linear-gradient(90deg, rgba(9,15,10,.12), transparent 65%);
+    }
+    .featured-art { position: relative; overflow: hidden; border-radius: 12px; }
+    .featured-art img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      min-height: 260px;
+      max-height: 360px;
+      object-fit: cover;
+      filter: saturate(1.08);
+    }
+    .featured-art-caption {
+      position: absolute;
+      right: 13px;
+      bottom: 12px;
+      padding: 6px 9px;
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 6px;
+      background: rgba(8,13,9,.72);
+      color: #eaf5e5;
+      font-size: .66rem;
+      font-weight: 900;
+      letter-spacing: 1.3px;
+      backdrop-filter: blur(8px);
+    }
+
+    .trending-section {
+      border-color: rgba(118,185,0,.25);
+      box-shadow: 0 12px 30px rgba(0,0,0,.12);
+    }
+
+    .section-title { scroll-margin-top: 100px; }
+    .section-description { max-width: 780px; line-height: 1.7; }
+
+    .arcade-tools {
+      position: relative;
+      padding-top: 14px;
+      padding-bottom: 14px;
+    }
+    .arcade-tools input,
+    .arcade-tools select {
+      box-shadow: 0 5px 18px rgba(0,0,0,.12);
+    }
+    .arcade-tools input::placeholder { color: #829184; }
+
+    .grid { align-items: stretch; }
+    .card {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background:
+        linear-gradient(150deg, rgba(255,255,255,.025), transparent 48%),
+        linear-gradient(155deg, #1b251e, #151d17);
+    }
+    .card .game-cover,
+    .card .card-image {
+      flex: 0 0 auto;
+      height: 176px;
+    }
+    .card h2 { line-height: 1.3; }
+    .card p { flex: 1 0 auto; }
+    .card .creator-label { align-self: flex-start; line-height: 1.3; }
+    .card a:not(.report-link) {
+      align-self: flex-start;
+      margin-top: 14px;
+      box-shadow: 0 5px 16px rgba(118,185,0,.12);
+    }
+    .card a.report-link { align-self: flex-start; }
+    .card:focus-within {
+      outline: 2px solid #a8e66c;
+      outline-offset: 3px;
+    }
+
+    button, a, input, select { -webkit-tap-highlight-color: transparent; }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid #b9f477;
+      outline-offset: 3px;
+    }
+
+    footer {
+      border-top: 1px solid #2c382f;
+      background: rgba(15,21,16,.55);
+    }
+
+    @media (max-width: 800px) {
+      header { position: relative; }
+      .sidebar {
+        position: relative;
+        top: auto;
+        width: auto;
+        bottom: auto;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        padding: 10px 14px;
+        border-right: 0;
+        border-bottom: 1px solid #2c382f;
+        box-shadow: none;
+      }
+      .sidebar-heading, .sidebar-divider, .sidebar-note { display: none; }
+      .sidebar-link { flex: 0 0 auto; }
+      .featured, .trending-section { margin-left: 18px; margin-right: 18px; }
+      .featured-art img { min-height: 190px; max-height: 250px; }
+      .section-title { margin-left: 20px; margin-right: 20px; }
+      .section-description { padding: 0 20px; }
+    }
+
+    @media (max-width: 520px) {
+      header { position: relative; }
+      .sidebar { justify-content: flex-start; overflow-x: auto; flex-wrap: nowrap; }
+      .sidebar-link { white-space: nowrap; }
+      .featured { margin-left: 12px; margin-right: 12px; padding: 18px; }
+      .featured-actions { flex-wrap: wrap; }
+      .featured-rotation-controls { margin-left: 0; }
+      .arcade-tools { padding-left: 14px; padding-right: 14px; }
+      .arcade-tools input, .arcade-tools select, .arcade-tools button { width: 100%; max-width: none; }
+      .grid { padding-left: 12px; padding-right: 12px; }
+      .card .game-cover, .card .card-image { height: 200px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+
+
+    /* GAME DETAILS — upgraded store-page presentation */
+    .details-dialog {
+      width: min(980px, calc(100% - 28px));
+      max-width: 980px;
+      max-height: min(92vh, 960px);
+      border: 1px solid rgba(165,237,85,.28);
+      border-radius: 18px;
+      background: #111a14;
+      color: #edf5e9;
+      box-shadow: 0 30px 100px rgba(0,0,0,.78), 0 0 0 1px rgba(255,255,255,.025);
+      scrollbar-color: #506b43 #121a15;
+    }
+    .details-dialog::backdrop {
+      background: rgba(3,8,4,.82);
+      backdrop-filter: blur(9px) saturate(.8);
+    }
+    .details-hero {
+      min-height: 280px;
+      background: radial-gradient(ellipse at 50% 35%, rgba(118,185,0,.18), transparent 60%), #0d140f;
+      overflow: hidden;
+    }
+    .details-hero img {
+      width: 100%;
+      height: clamp(220px, 38vw, 390px);
+      object-fit: cover;
+      opacity: .86;
+      filter: saturate(1.08);
+    }
+    .details-hero::after {
+      inset: 0;
+      background: linear-gradient(180deg, rgba(5,10,6,.12) 0%, rgba(8,14,9,.04) 42%, #111a14 100%);
+    }
+    .details-close {
+      position: fixed;
+      top: max(18px, calc((100vh - min(92vh, 960px))/2 + 14px));
+      right: max(18px, calc((100vw - min(980px, 100vw - 28px))/2 + 14px));
+      width: 44px;
+      height: 44px;
+      border: 1px solid rgba(255,255,255,.3);
+      background: rgba(7,13,8,.78);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 5px 18px rgba(0,0,0,.25);
+      font-size: 1.7rem;
+      transition: transform .18s ease, background .18s ease;
+    }
+    .details-close:hover { transform: rotate(90deg); background: #293b2b; }
+    .details-content {
+      margin-top: -76px;
+      padding: 0 clamp(18px, 4vw, 42px) 36px;
+    }
+    .details-content h2 {
+      max-width: 780px;
+      margin: 0;
+      font-size: clamp(1.8rem, 4.5vw, 2.8rem);
+      font-weight: 900;
+      letter-spacing: -.9px;
+      line-height: 1.08;
+      text-wrap: balance;
+      text-shadow: 0 3px 18px rgba(0,0,0,.5);
+    }
+    .details-meta { margin: 16px 0 22px; gap: 8px; }
+    .details-meta .creator-label {
+      margin: 0;
+      padding: 7px 12px;
+      border-color: rgba(165,237,85,.28);
+      background: rgba(118,185,0,.14);
+      color: #c4f58d;
+      font-size: .76rem;
+    }
+    .details-section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 27px 0 10px;
+      color: #b9ef78;
+      font-size: .75rem;
+      font-weight: 900;
+      letter-spacing: 1.7px;
+    }
+    .details-section-title::before {
+      content: "";
+      width: 4px;
+      height: 16px;
+      border-radius: 5px;
+      background: #76b900;
+      box-shadow: 0 0 12px rgba(118,185,0,.45);
+    }
+    .details-description {
+      max-width: 820px;
+      margin: 0;
+      color: #d1ded0;
+      font-size: 1rem;
+      line-height: 1.8;
+    }
+    .research-facts { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+    .research-fact {
+      min-height: 82px;
+      border-color: #344a37;
+      border-radius: 11px;
+      background: linear-gradient(145deg, rgba(39,59,41,.72), rgba(21,32,23,.8));
+    }
+    .research-fact strong { color: #b9ef78; letter-spacing: 1.2px; }
+    .research-fact span { color: #dce7d9; }
+    .research-summary {
+      padding: 13px 15px;
+      border: 1px solid #344638;
+      border-radius: 10px;
+      background: rgba(27,42,30,.58);
+      color: #bdcbbd;
+      line-height: 1.65;
+    }
+    .research-source {
+      margin-top: 13px;
+      text-decoration: none;
+    }
+    .research-source:hover { text-decoration: underline; }
+    .details-notes {
+      padding: 14px 16px;
+      border: 1px solid #51442b;
+      border-radius: 10px;
+      background: rgba(73,54,25,.2);
+      color: #e0d5bd;
+      white-space: pre-line;
+    }
+    .content-warning { border-radius: 999px; }
+    .details-actions {
+      position: sticky;
+      bottom: -1px;
+      z-index: 3;
+      margin: 30px calc(clamp(18px, 4vw, 42px) * -1) -36px;
+      padding: 16px clamp(18px, 4vw, 42px) 20px;
+      border-top: 1px solid #304033;
+      background: rgba(16,25,18,.94);
+      backdrop-filter: blur(12px);
+    }
+    .details-play, .details-report {
+      min-height: 46px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 22px;
+      border-radius: 9px;
+      font-weight: 900;
+      transition: transform .18s ease, filter .18s ease, border-color .18s ease;
+    }
+    .details-play {
+      background: linear-gradient(135deg, #c4fa83, #76b900);
+      color: #14200d;
+      box-shadow: 0 7px 22px rgba(118,185,0,.2);
+    }
+    .details-play:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .details-report {
+      border-color: #465849;
+      color: #c5d4c5;
+    }
+    .details-report:hover { border-color: #9bcf69; color: #d7f6b9; }
+    .details-play:disabled { opacity: .55; cursor: not-allowed; box-shadow: none; }
+
+    body:not(.dark-mode) .details-dialog {
+      border-color: #c5d9bc;
+      background: #f7fbf5;
+      color: #1d2b1e;
+    }
+    body:not(.dark-mode) .details-hero { background: #dcebd5; }
+    body:not(.dark-mode) .details-hero::after {
+      background: linear-gradient(180deg, rgba(8,14,9,.04), rgba(247,251,245,.04) 35%, #f7fbf5 100%);
+    }
+    body:not(.dark-mode) .details-content h2 { color: #1b2b1d; text-shadow: 0 2px 14px rgba(255,255,255,.5); }
+    body:not(.dark-mode) .details-description { color: #465849; }
+    body:not(.dark-mode) .details-section-title { color: #4e861f; }
+    body:not(.dark-mode) .research-fact { border-color: #d2e2cb; background: #edf5e9; }
+    body:not(.dark-mode) .research-fact strong { color: #4e861f; }
+    body:not(.dark-mode) .research-fact span,
+    body:not(.dark-mode) .research-summary { color: #435444; }
+    body:not(.dark-mode) .research-summary { border-color: #d2e2cb; background: #f0f6ed; }
+    body:not(.dark-mode) .details-notes { color: #68512d; background: #fff8e9; border-color: #ead7b3; }
+    body:not(.dark-mode) .details-actions { background: rgba(247,251,245,.95); border-color: #d6e2d3; }
+    body:not(.dark-mode) .details-report { color: #435444; border-color: #c5d5c0; }
+    body:not(.dark-mode) .details-meta .creator-label { color: #456d1d; background: #edf6e8; border-color: #d7e9ce; }
+
+    @media (max-width: 600px) {
+      .details-dialog { width: calc(100% - 16px); max-height: 94vh; border-radius: 13px; }
+      .details-hero { min-height: 190px; }
+      .details-hero img { height: 220px; }
+      .details-close { position: absolute; top: 10px; right: 10px; }
+      .details-content { margin-top: -48px; padding: 0 17px 24px; }
+      .details-content h2 { font-size: 1.7rem; }
+      .research-facts { grid-template-columns: 1fr; }
+      .details-actions { margin: 24px -17px -24px; padding: 13px 17px 16px; }
+      .details-play, .details-report { flex: 1 1 100%; }
+    }
+
+    /* HEDGE WEB ARCADE — visual identity pass */
+    :root {
+      --arcade-lime: #9be34b;
+      --arcade-lime-bright: #b7ff62;
+      --arcade-panel: #17211a;
+      --arcade-panel-2: #202d23;
+      --arcade-line: rgba(164, 215, 137, .19);
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      background:
+        radial-gradient(ellipse at 76% 0%, rgba(118,185,0,.12), transparent 34rem),
+        radial-gradient(ellipse at 8% 44%, rgba(41,92,48,.12), transparent 38rem),
+        #0d120e;
+      background-attachment: fixed;
+    }
+
+    header {
+      min-height: 84px;
+      padding: 13px 30px;
+      background: rgba(17,25,19,.94);
+      border-bottom: 1px solid rgba(160,220,116,.22);
+      backdrop-filter: blur(16px);
+    }
+    header .logo {
+      filter: drop-shadow(0 0 12px rgba(139,211,50,.25));
+    }
+    header h1 {
+      font-size: clamp(1.25rem, 2.2vw, 1.7rem);
+      letter-spacing: -.7px;
+    }
+    header .subtitle {
+      font-size: .82rem;
+      letter-spacing: .15px;
+    }
+    header .theme-toggle {
+      border-radius: 999px;
+      padding: 9px 15px;
+      font-size: .82rem;
+      box-shadow: 0 5px 18px rgba(118,185,0,.15);
+    }
+
+    .sidebar {
+      background: rgba(18,27,20,.96);
+      border-right: 1px solid var(--arcade-line);
+      backdrop-filter: blur(14px);
+    }
+    .sidebar-heading {
+      color: #839783;
+      letter-spacing: 2px;
+      font-size: .66rem;
+    }
+    .sidebar-link {
+      border: 1px solid transparent;
+      border-radius: 9px;
+      transition: background .18s ease, color .18s ease, border-color .18s ease, transform .18s ease;
+    }
+    .sidebar-link:hover {
+      transform: translateX(3px);
+      border-color: rgba(155,227,75,.18);
+      background: rgba(118,185,0,.09);
+    }
+    .sidebar-link.active,
+    .library-sidebar-link[aria-pressed="true"] {
+      background: linear-gradient(100deg, rgba(118,185,0,.2), rgba(118,185,0,.045));
+      border-color: rgba(155,227,75,.24);
+      box-shadow: inset 3px 0 var(--arcade-lime);
+      color: #c4f28d;
+    }
+
+    .featured {
+      min-height: 340px;
+      border: 1px solid rgba(160,220,116,.32);
+      border-radius: 19px;
+      background:
+        radial-gradient(ellipse at 8% 0%, rgba(155,227,75,.22), transparent 45%),
+        linear-gradient(120deg, #243529 0%, #17221a 54%, #101711 100%);
+      box-shadow: 0 22px 55px rgba(0,0,0,.34), inset 0 1px rgba(255,255,255,.035);
+    }
+    .featured-kicker { color: var(--arcade-lime-bright); }
+    .featured h2 {
+      font-size: clamp(2rem, 3.8vw, 3.15rem);
+      letter-spacing: -1.25px;
+      text-wrap: balance;
+    }
+    .featured p { line-height: 1.72; }
+    .featured-art {
+      border-radius: 14px;
+      border-color: rgba(183,255,98,.28);
+      box-shadow: 0 18px 40px rgba(0,0,0,.4);
+    }
+    .featured-art img { filter: saturate(1.08) contrast(1.04); }
+    .featured .featured-play {
+      box-shadow: 0 8px 24px rgba(118,185,0,.25);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.55rem;
+      letter-spacing: -.45px;
+    }
+    .section-title::before {
+      content: "";
+      width: 5px;
+      height: 25px;
+      flex: 0 0 5px;
+      border-radius: 8px;
+      background: linear-gradient(var(--arcade-lime-bright), #548b19);
+      box-shadow: 0 0 15px rgba(155,227,75,.35);
+    }
+    .section-description { line-height: 1.65; }
+
+    .arcade-tools input,
+    .arcade-tools select,
+    .arcade-tools button {
+      min-height: 44px;
+      border-radius: 10px;
+    }
+    .arcade-tools input,
+    .arcade-tools select {
+      background: rgba(24,34,26,.92);
+      border-color: #3b4d3d;
+    }
+    .arcade-tools button {
+      box-shadow: 0 6px 18px rgba(118,185,0,.14);
+      transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+    .arcade-tools button:hover { transform: translateY(-2px); box-shadow: 0 9px 22px rgba(118,185,0,.22); }
+
+    .grid {
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      gap: 21px;
+    }
+    .card {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(166,198,157,.13);
+      border-radius: 14px;
+      background: linear-gradient(155deg, rgba(34,48,37,.98), rgba(19,27,21,.99));
+      box-shadow: 0 9px 24px rgba(0,0,0,.2);
+      transition: transform .24s ease, border-color .24s ease, box-shadow .24s ease;
+    }
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0;
+      background: linear-gradient(135deg, rgba(183,255,98,.08), transparent 48%);
+      transition: opacity .24s ease;
+    }
+    .card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(169,235,112,.58);
+      box-shadow: 0 18px 38px rgba(0,0,0,.36), 0 0 24px rgba(118,185,0,.09);
+    }
+    .card:hover::after { opacity: 1; }
+    .card .game-cover,
+    .card .card-image {
+      height: 166px;
+      margin-bottom: 17px;
+      object-fit: cover;
+      filter: saturate(1.05);
+      transition: transform .35s ease, filter .35s ease;
+    }
+    .card:hover .game-cover,
+    .card:hover .card-image {
+      transform: scale(1.025);
+      filter: saturate(1.18);
+    }
+    .card h2 {
+      font-size: 1.08rem;
+      letter-spacing: -.2px;
+    }
+    .card p { font-size: .88rem; }
+    .device-label, .creator-label {
+      border-radius: 999px;
+      letter-spacing: .1px;
+    }
+    .device-label {
+      border-color: rgba(155,227,75,.32);
+      background: rgba(118,185,0,.14);
+      color: #c2f18c;
+      box-shadow: inset 0 1px rgba(255,255,255,.04);
+    }
+    .favorite-button, .details-button {
+      border-radius: 8px;
+      transition: transform .18s ease, border-color .18s ease, background .18s ease;
+    }
+    .favorite-button:hover, .details-button:hover { transform: translateY(-2px); border-color: #8fca55; }
+    .card a:not(.report-link) {
+      border-radius: 8px;
+      box-shadow: 0 6px 16px rgba(118,185,0,.16);
+    }
+
+    .details-dialog {
+      border-radius: 20px;
+      border-color: rgba(173,236,111,.35);
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(118,185,0,.13), transparent 48%),
+        #111a14;
+      box-shadow: 0 30px 100px rgba(0,0,0,.8), 0 0 35px rgba(118,185,0,.08);
+    }
+    .details-hero img { filter: saturate(1.08) contrast(1.03); }
+    .details-content h2 { letter-spacing: -.8px; }
+    .details-play {
+      border-radius: 9px;
+      box-shadow: 0 8px 22px rgba(118,185,0,.2);
+    }
+
+    @media (max-width: 800px) {
+      header { gap: 12px; padding: 12px 16px; }
+      header .subtitle { display: none; }
+      .sidebar {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 6px;
+        padding: 10px 12px;
+        scrollbar-width: thin;
+      }
+      .sidebar-heading, .sidebar-divider { display: none; }
+      .sidebar-link { flex: 0 0 auto; width: auto; white-space: nowrap; }
+      .sidebar-link:hover { transform: none; }
+      .featured { margin: 20px 14px 24px; }
+      .section-title, .section-description { margin-left: 16px; margin-right: 16px; }
+      .arcade-tools { margin-left: 14px; margin-right: 14px; }
+      .grid { padding: 18px 14px 34px; }
+      .trending-section { margin: 20px 14px; }
+    }
+    @media (max-width: 520px) {
+      header { min-height: 70px; }
+      header .logo { width: 38px; height: 38px; }
+      header h1 { font-size: 1.12rem; }
+      header .theme-toggle { top: 16px; right: 12px; padding: 8px 10px; font-size: .72rem; }
+      .featured { gap: 16px; padding: 20px; }
+      .featured-art, .featured-art img { min-height: 180px; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+      .card { padding: 12px; border-radius: 11px; }
+      .card .game-cover, .card .card-image {
+        width: calc(100% + 24px);
+        height: 116px;
+        margin: -12px -12px 12px;
+        border-radius: 10px 10px 0 0;
+      }
+      .card h2 { font-size: .94rem; }
+      .card p { font-size: .78rem; }
+      .device-label, .creator-label { font-size: .66rem; padding: 5px 7px; }
+      .card a:not(.report-link) { padding: 8px 10px; font-size: .76rem; }
+      .favorite-button, .details-button { padding: 6px 7px; font-size: .72rem; }
+    }
+  
+    /* Player progress, achievements, and recent launches */
+    .player-progress,.recently-played-section{margin:24px 34px 24px 252px;padding:22px 24px;border:1px solid #344238;border-radius:13px;background:linear-gradient(135deg,#1c261f,#151c17);box-shadow:0 10px 28px rgba(0,0,0,.18)}
+    .progress-heading,.recently-played-heading{display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .progress-heading h2,.recently-played-heading h2{margin:5px 0;color:#edf5eb;font-size:1.35rem}
+    .progress-heading p,.recently-played-heading p{margin:0;color:#9eaca1;font-size:.88rem}
+    .progress-kicker{color:#a9df63;font-size:.68rem;font-weight:900;letter-spacing:1.5px}
+    .achievement-total{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:82px;padding:10px 13px;border:1px solid #4a633c;border-radius:9px;background:#253321;color:#b9e879}
+    .achievement-total strong{font-size:1.25rem;font-variant-numeric:tabular-nums}.achievement-total span{font-size:.58rem;font-weight:900;letter-spacing:1px}
+    .achievement-overview{margin-top:18px}.achievement-progress-track{height:9px;overflow:hidden;border-radius:20px;background:#0e140f;border:1px solid #354338}.achievement-progress-track span{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#76b900,#b4e66b);box-shadow:0 0 12px rgba(118,185,0,.35);transition:width .35s ease}.achievement-overview-meta{display:flex;justify-content:space-between;gap:12px;margin-top:7px;color:#9eaca1;font-size:.7rem;font-weight:700}
+    .achievement-toolbar{display:flex;align-items:center;gap:9px;margin-top:18px;color:#9eaca1;font-size:.68rem;font-weight:900;letter-spacing:.8px}.achievement-toolbar select{padding:7px 10px;border:1px solid #405044;border-radius:6px;background:#202a22;color:#e3eee0;font:inherit;letter-spacing:0}.achievement-toolbar-note{margin-left:auto;font-size:.68rem;font-weight:500;letter-spacing:0}
+    .achievement-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px}
+    .achievement-item{position:relative;display:flex;align-items:flex-start;gap:12px;min-height:91px;padding:13px;border:1px solid #354338;border-radius:9px;background:linear-gradient(135deg,#1a211c,#151c17);opacity:.72;overflow:hidden}
+    .achievement-item.unlocked{border-color:#638d3b;background:linear-gradient(120deg,#293b24,#1d2a20);opacity:1;box-shadow:inset 3px 0 #76b900}
+    .achievement-icon{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:9px;background:#2a342c;font-size:1.35rem;filter:grayscale(1);opacity:.65}
+    .achievement-item.unlocked .achievement-icon{background:#405c2d;filter:none;opacity:1}
+    .achievement-copy{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+    .achievement-copy strong{color:#e8f1e5;font-size:.82rem}.achievement-copy span{color:#9eaca1;font-size:.7rem;line-height:1.35}
+    .achievement-rarity{align-self:flex-start;margin-top:2px;padding:3px 6px;border-radius:4px;background:#29332b;color:#aebcaf;font-size:.55rem;font-weight:900;letter-spacing:.6px;white-space:nowrap}
+    .achievement-rarity.uncommon{background:#233a28;color:#8edb91}.achievement-rarity.rare{background:#24334a;color:#83baff}.achievement-rarity.epic{background:#3a294b;color:#d1a1ff}.achievement-rarity.legendary{background:#4a3820;color:#ffd477}
+    .achievement-card-progress{position:absolute;left:13px;right:13px;bottom:10px;height:4px;border-radius:10px;background:#0d130e;overflow:hidden}.achievement-card-progress span{display:block;height:100%;background:#76b900;border-radius:10px}
+    .achievement-item{padding-bottom:24px}
+    body:not(.dark-mode) .achievement-toolbar select{background:#fff;color:#243326;border-color:#cbdac5}
+    body:not(.dark-mode) .achievement-progress-track{background:#dce7d7;border-color:#cbdac5}
+    body:not(.dark-mode) .achievement-rarity{background:#e5ebe3;color:#586657}
+    body:not(.dark-mode) .achievement-rarity.uncommon{background:#e1f2e1;color:#397342}
+    body:not(.dark-mode) .achievement-rarity.rare{background:#e2edfa;color:#315f91}
+    body:not(.dark-mode) .achievement-rarity.epic{background:#f0e5fa;color:#704a91}
+    body:not(.dark-mode) .achievement-rarity.legendary{background:#fbf0d9;color:#89601a}
+    .recently-played-heading button{border:1px solid #526650;border-radius:7px;padding:9px 12px;background:#263329;color:#c5e7a0;font-size:.72rem;font-weight:900;cursor:pointer}
+    .recently-played-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:16px}
+    .recent-played-item{display:flex;align-items:center;gap:10px;min-width:0;padding:9px;border:1px solid #344238;border-radius:9px;background:#18211b}
+    .recent-played-item img{width:68px;height:48px;object-fit:cover;border-radius:6px;background:#101713}
+    .recent-played-copy{display:flex;flex-direction:column;gap:5px;min-width:0}
+    .recent-played-copy strong{overflow:hidden;color:#e8f1e5;font-size:.78rem;text-overflow:ellipsis;white-space:nowrap}
+    .recent-played-copy button{align-self:flex-start;padding:0;border:0;background:transparent;color:#a9df63;font-size:.7rem;font-weight:800;cursor:pointer}
+    .recent-played-empty{grid-column:1/-1;margin:0;padding:15px;color:#9eaca1;font-size:.85rem}
+    body:not(.dark-mode) .player-progress,body:not(.dark-mode) .recently-played-section{background:linear-gradient(135deg,#f5faf2,#e9f1e5);border-color:#cbdac5}
+    body:not(.dark-mode) .progress-heading h2,body:not(.dark-mode) .recently-played-heading h2,body:not(.dark-mode) .achievement-copy strong,body:not(.dark-mode) .recent-played-copy strong{color:#243326}
+    body:not(.dark-mode) .progress-heading p,body:not(.dark-mode) .recently-played-heading p,body:not(.dark-mode) .achievement-copy span{color:#607061}
+    body:not(.dark-mode) .achievement-item,body:not(.dark-mode) .recent-played-item{background:#fff;border-color:#d4e0d0}
+    body:not(.dark-mode) .achievement-item.unlocked{background:#e8f3df;border-color:#b6d29e}
+    @media(max-width:760px){.player-progress,.recently-played-section{margin:20px 16px;padding:18px}.progress-heading{align-items:flex-start}.achievement-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.recently-played-list{grid-template-columns:1fr 1fr}}
+    @media(max-width:430px){.achievement-grid,.recently-played-list{grid-template-columns:1fr}.recently-played-heading{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+
+<body class="dark-mode">
+
+  <header>
+    <button class="theme-toggle" id="themeToggle">🌙 Dark Mode</button>
+
+    <img src="logo.png" alt="Hedge Web Arcade Logo" class="logo">
+
+    <h1>Hedge Web Arcade</h1>
+
+    <p class="subtitle">
+      Play games instantly — no downloads, no installs.
+    </p>
+  </header>
+
+
+  <aside class="sidebar" aria-label="Arcade navigation">
+    <p class="sidebar-heading">BROWSE</p>
+    <a class="sidebar-link active" href="#library">🎮 All Games</a>
+    <button class="sidebar-link" type="button" data-category="sonic">🦔 Sonic</button>
+    <button class="sidebar-link" type="button" data-category="horror">👻 Horror</button>
+    <button class="sidebar-link" type="button" data-category="rpg">📖 RPG & Story</button>
+    <button class="sidebar-link" type="button" data-category="platformer">🕹️ Platformers</button>
+    <button class="sidebar-link" type="button" data-category="minecraft">⛏️ Minecraft</button>
+    <button class="sidebar-link" type="button" data-category="other">✨ Other</button>
+    <div class="sidebar-divider"></div>
+    <p class="sidebar-heading">YOUR LIBRARY</p>
+    <button class="sidebar-link library-sidebar-link" type="button" id="favoritesView" data-library-view="favorites" aria-pressed="false">
+      <span>★ Favorites</span><span class="sidebar-count" id="favoritesCount">0</span>
+    </button>
+    <button class="sidebar-link library-sidebar-link" type="button" id="playedView" data-library-view="played" aria-pressed="false">
+      <span>🕘 Recently Played</span><span class="sidebar-count" id="playedCount">0</span>
+    </button>
+    <div class="sidebar-divider"></div>
+    <a class="sidebar-link" href="credits.html">ℹ️ Credits</a>
+    <a class="sidebar-link" href="https://github.com/HedgePlays2/HedgePlays2.github.io/issues">🛠️ Report a Problem</a>
+    <div class="sidebar-note">HEDGE WEB ARCADE<br><span>PLAY • DISCOVER • REPEAT</span></div>
+  </aside>
+
+  <section class="featured" id="featuredSpotlight" aria-labelledby="featuredTitle">
+    <div class="featured-copy">
+      <span class="featured-kicker"><span class="featured-live-dot"></span> ARCADE SPOTLIGHT</span>
+      <h2 id="featuredTitle">Loading featured game…</h2>
+      <p id="featuredDescription">Discover a game from the Hedge Web Arcade.</p>
+      <div class="featured-tags" id="featuredTags"></div>
+      <div class="featured-actions">
+        <a class="featured-play" id="featuredPlay" href="#library">▶ PLAY NOW</a>
+        <button type="button" class="featured-details" id="featuredDetails">VIEW DETAILS</button>
+        <div class="featured-rotation-controls" aria-label="Featured game controls">
+          <button type="button" id="featuredPrevious" aria-label="Previous featured game">‹</button>
+          <span id="featuredRotationStatus" aria-live="polite">1 / 1</span>
+          <button type="button" id="featuredNext" aria-label="Next featured game">›</button>
+        </div>
+      </div>
+    </div>
+    <div class="featured-art">
+      <img id="featuredImage" alt="Featured game artwork" loading="eager">
+      <span class="featured-art-caption">FEATURED GAME</span>
+    </div>
+  </section>
+
+
+  <section class="player-progress" aria-label="Player progress">
+    <div class="progress-heading">
+      <div><span class="progress-kicker">YOUR ARCADE PROFILE</span><h2>🏆 Achievements</h2><p>Milestones you unlock while exploring the arcade.</p></div>
+      <div class="achievement-total"><strong id="achievementCount">0 / 25</strong><span>UNLOCKED</span></div>
+    </div>
+    <div class="achievement-overview">
+      <div class="achievement-progress-track"><span id="achievementProgressFill"></span></div>
+      <div class="achievement-overview-meta"><span id="achievementProgressLabel">0% complete</span><span id="achievementRemaining">25 achievements to go</span></div>
+    </div>
+    <div class="achievement-toolbar">
+      <label for="achievementFilter">SHOW</label>
+      <select id="achievementFilter"><option value="all">All achievements</option><option value="unlocked">Unlocked</option><option value="locked">Locked</option></select>
+      <span class="achievement-toolbar-note">Unlock them by playing games across the arcade.</span>
+    </div>
+    <div class="achievement-grid" id="achievementGrid" aria-live="polite"></div>
+  </section>
+
+  <section class="recently-played-section" aria-labelledby="recentlyPlayedHeading">
+    <div class="recently-played-heading"><div><h2 id="recentlyPlayedHeading">🕘 Recently Played</h2><p>Your latest launches on this device.</p></div><button type="button" id="viewPlayedGames">VIEW LIBRARY →</button></div>
+    <div class="recently-played-list" id="recentlyPlayedList"><p class="trending-empty">Your recently played games will appear here.</p></div>
+  </section>
+
+  <section class="trending-section" aria-labelledby="trendingHeading">
+    <h2 class="trending-heading" id="trendingHeading">🔥 Trending Games</h2>
+    <p class="trending-subtitle">Your most-played games on this device.</p>
+    <div class="trending-list" id="trendingList" aria-live="polite">
+      <p class="trending-empty">Play a few games and your top picks will show up here.</p>
+    </div>
+  </section>
+
+  <!-- Hedge Web Arcade -->
+  <h2 class="section-title" id="library">YOUR GAME LIBRARY</h2>
+
+  <p class="section-description">
+    A collection of web ports and browser games. Some projects are made or
+    worked on by Hedge, while others were created by different developers.
+    Creator credits are listed on each game.
+  </p>
+
+  <section class="arcade-tools" aria-label="Find games">
+    <input id="gameSearch" type="search" placeholder="Search games..." aria-label="Search games">
+    <select id="categoryFilter" aria-label="Filter by category">
+      <option value="all">All categories</option>
+      <option value="sonic">Sonic</option>
+      <option value="horror">Horror</option>
+      <option value="rpg">RPG & Story</option>
+      <option value="platformer">Platformers</option>
+      <option value="minecraft">Minecraft</option>
+      <option value="other">Other</option>
+    </select>
+    <button type="button" id="recentToggle" aria-pressed="false">✨ Recently Added</button>
+    <p id="gameCount" class="game-count" aria-live="polite"></p>
+  </section>
+
+  <div class="grid">
+
+    <div class="card">
+      <img class="game-cover" src="https://scratch.mit.edu/favicon.ico" alt="Scratch logo" loading="lazy">
+      <h2>Scratch</h2>
+      <p>Create and share interactive stories, animations, and games using Scratch's visual block-based programming editor. Explore projects made by the Scratch community.</p>
+      <span class="creator-label">Third-Party Creative Platform · Not Made by Hedge</span>
+      <br>
+      <a href="https://scratch.mit.edu/" target="_blank" rel="noopener noreferrer">Visit Scratch</a>
+    </div>
+
+    <div class="card">
+      <img class="game-cover" src="https://codetorch.net/favicon.ico" alt="CodeTorch logo" loading="lazy">
+      <h2>CodeTorch</h2>
+      <p>A creative coding platform for building games, animations, and interactive projects with block coding or HTML, CSS, and JavaScript. Explore projects and create with the CodeTorch community.</p>
+      <span class="creator-label">Third-Party Platform · Not Made by Hedge</span>
+      <br>
+      <a href="https://codetorch.net/" target="_blank" rel="noopener noreferrer">Visit CodeTorch</a>
+    </div>
+
+    <div class="card">
+      <img class="game-cover" src="https://static.wixstatic.com/media/89f603_bd44ec0e2dd94ab4b006073591d70bc2~mv2.png/v1/fill/w_832%2Ch_468%2Cal_c%2Cq_90%2Cusm_0.66_1.00_0.01%2Cenc_avif%2Cquality_auto/screen5.png" alt="Sonic Triple Trouble 16-bit official game screenshot" loading="lazy" referrerpolicy="no-referrer">
+      <h2>Sonic Triple Trouble 16-bit Web</h2>
+      <p>Play the 16-bit Sonic Triple Trouble fan game right in your browser.</p>
+      <span class="creator-label">Not Made by Hedge</span>
+      <br>
+      <a href="https://sonic-triple-trouble-16-bit-webport.pages.dev/" target="_blank" rel="noopener noreferrer">Play Now</a>
+      <a class="report-link" href="https://github.com/HedgePlays2/HedgePlays2.github.io/issues/new?title=Arcade%20problem%3A%20Sonic%20Triple%20Trouble%2016-bit%20Web&body=I'm%20reporting%20a%20problem%20with%20**Sonic%20Triple%20Trouble%2016-bit%20Web**%20on%20Hedge%20Web%20Arcade.%0A%0A**What%20happened%3F**%0A%0A**Device%2Fbrowser%20(optional)%3A**" target="_blank" rel="noopener noreferrer">Report a Problem</a>
+    </div>
+
+    <div class="card">
+      <img class="card-image" src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20640%20360%22%3E%0A%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%2317251f%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23050908%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22gold%22%20x2%3D%22.8%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff36b%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23d89b00%22%2F%3E%3C%2FlinearGradient%3E%3Cfilter%20id%3D%22glow%22%3E%3CfeGaussianBlur%20stdDeviation%3D%2212%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%0A%3Crect%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%3Cg%20opacity%3D%22.55%22%20stroke%3D%22%23476451%22%20stroke-width%3D%225%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M30%200v360M90%200v360M550%200v360M610%200v360%22%2F%3E%3Cpath%20d%3D%22M0%2070h640M0%20145h640M0%20220h640M0%20295h640%22%2F%3E%3C%2Fg%3E%0A%3Cg%20opacity%3D%22.55%22%20fill%3D%22%23263a2d%22%3E%3Crect%20x%3D%2235%22%20y%3D%2285%22%20width%3D%2290%22%20height%3D%22230%22%20rx%3D%225%22%2F%3E%3Crect%20x%3D%22515%22%20y%3D%2265%22%20width%3D%2290%22%20height%3D%22250%22%20rx%3D%225%22%2F%3E%3C%2Fg%3E%0A%3Ccircle%20cx%3D%22320%22%20cy%3D%22180%22%20r%3D%22120%22%20fill%3D%22%23d8a900%22%20opacity%3D%22.22%22%20filter%3D%22url(%23glow)%22%2F%3E%0A%3Cpath%20d%3D%22M320%2048%20C344%2048%20352%20104%20380%20113%20C408%20122%20459%2099%20472%20122%20C485%20145%20446%20181%20451%20210%20C456%20239%20500%20275%20483%20296%20C466%20317%20414%20288%20387%20302%20C360%20316%20344%20367%20320%20367%20C296%20367%20280%20316%20253%20302%20C226%20288%20174%20317%20157%20296%20C140%20275%20184%20239%20189%20210%20C194%20181%20155%20145%20168%20122%20C181%2099%20232%20122%20260%20113%20C288%20104%20296%2048%20320%2048Z%22%20fill%3D%22url(%23gold)%22%20stroke%3D%22%23fff4ad%22%20stroke-width%3D%228%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%3Crect%20x%3D%22246%22%20y%3D%22128%22%20width%3D%22148%22%20height%3D%22108%22%20rx%3D%2242%22%20fill%3D%22%23101317%22%20stroke%3D%22%23fff%22%20stroke-width%3D%2210%22%2F%3E%0A%3Ccircle%20cx%3D%22291%22%20cy%3D%22169%22%20r%3D%2210%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%22349%22%20cy%3D%22169%22%20r%3D%2210%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M292%20204%20Q320%20224%20348%20204%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%2F%3E%0A%3Cpath%20d%3D%22M320%2050V24%22%20stroke%3D%22%23f7d84b%22%20stroke-width%3D%2212%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%22320%22%20cy%3D%2218%22%20r%3D%2213%22%20fill%3D%22%23fff%22%2F%3E%0A%3Cpath%20d%3D%22M375%20255l18%2031-36-2Z%22%20fill%3D%22%23f08aaa%22%20stroke%3D%22%23fff%22%20stroke-width%3D%224%22%2F%3E%3Ccircle%20cx%3D%22417%22%20cy%3D%22267%22%20r%3D%2216%22%20fill%3D%22%237ed957%22%20stroke%3D%22%23fff%22%20stroke-width%3D%224%22%2F%3E%0A%0A%3C%2Fsvg%3E" alt="Glowby, the yellow star-shaped GrabPack companion, in a dark Data Center" loading="lazy" referrerpolicy="no-referrer">
+      <h2>Poppy Playtime: Chapter 6 — A Better Place</h2>
+      <p>A fan-made Chapter 6 continuation by Hedge. Explore the Data Center, uncover the story, and survive what waits below.</p>
+      <span class="creator-label">Hedge Project · Fan-Made</span>
+      <br>
+      <a href="https://hedgeplays2.github.io/Poppy-Playtime-Chapter-6-Better-Place/">Play Now</a>
+    
+      <a class="report-link" href="https://github.com/HedgePlays2/HedgePlays2.github.io/issues/new?title=Arcade%20problem%3A%20Poppy%20Playtime%3A%20Chapter%206%20%E2%80%94%20A%20Better%20Place&body=I'm%20reporting%20a%20problem%20with%20**Poppy%20Playtime%3A%20Chapter%206%20%E2%80%94%20A%20Better%20Place**%20on%20Hedge%20Web%20Arcade.%0A%0A**What%20happened%3F**%0A%3C!--%20Describe%20the%20problem%20--%3E%0A%0A**Device%2Fbrowser%20(optional)%3A**%0A%3C!--%20e.g.%20Chromebook%2C%20Chrome%20--%3E" target="_blank" rel="noopener noreferrer">Report a Problem</a>
+    </div>
+
+
+    <div class="card">
+      <img class="game-cover" src="https://cdn.thegamesdb.net/images/original/boxart/front/134808-1.jpg" alt="Sonic Time Twisted cover art" loading="lazy">
+      <h2>Sonic Time Twisted Web — Yuriko Runner</h2>
+      <p>An alternate browser version of Sonic Time Twisted, hosted by Yuriko. This is a separate version from Hedge's web port.</p>
+      <span class="creator-label">Third-Party Web Version · Not Made by Hedge</span>
+      <br>
+      <a href="https://yuriko.uk/sonic-time-twisted/runner/" target="_blank" rel="noopener noreferrer">Play Now</a>
+      <a class="report-link" href="https://github.com/HedgePlays2/HedgePlays2.github.io/issues/new?title=Arcade%20problem%3A%20Sonic%20Time%20Twisted%20Web%20%E2%80%94%20Yuriko%20Runner&body=I'm%20reporting%20a%20problem%20with%20**Sonic%20Time%20Twisted%20Web%20%E2%80%94%20Yuriko%20Runner**%20on%20Hedge%20Web%20Arcade.%0A%0A**What%20happened%3F**%0A%0A**Device%2Fbrowser%20(optional)%3A**" target="_blank" rel="noopener noreferrer">Report a Problem</a>
+    </div>
+
+    <div class="card">
+      <img class="game-cover" src="https://cdn.thegamesdb.net/images/original/boxart/front/134808-1.jpg" alt="Sonic Time Twisted cover art" loading="lazy">
+      <h2>Sonic Time Twisted Web Port</h2>
+      <p>A separate web port project of Sonic Time Twisted by Hedge.</p>
+      <p class="stability-note">⚠ Stability notice: This port may crash unexpectedly. I’m investigating ways to improve its stability.</p>
+      <span class="creator-label">Hedge Project</span>
+      <br>
+      <a href="stt-web-port/">Play Now</a>
+    
+      <a class="report-link" href="https://github.com/HedgePlays2/HedgePlays2.github.io/issues/new?title=Arcade%20problem%3A%20Sonic%20Time%20Twisted%20Web%20Port&body=I'm%20reporting%20a%20problem%20with%20**Sonic%20Time%20Twisted%20Web%20Port**%20on%20Hedge%20Web%20Arcade.%0A%0A**What%20happened%3F**%0A%3C!--%20Describe%20the%20problem%20--%3E%0A%0A**Device%2Fbrowser%20(optional)%3A**%0A%3C!--%20e.g.%20Chromebook%2C%20Chrome%20--%3E" target="_blank" rel="noopener noreferrer">Report a Problem</a>
+    </div>
+
+    <div class="card">
+      <img class="game-cover" src="https://mmv2api.s3.us-east-2.amazonaws.com/products/images/74457SH_lg.jpg" alt="Sonic the Hedgehog (1991) original cover art" loading="lazy">
+      <h2>Sonic 1 Web</h2>
+      <p>Sonic 1 browser port.</p>
+      <span class="creator-label">Not Hedge Project</span>
+      <br>
+      <a href="sonic-1-jsdlivr/">Play Now</a>
+    
+      <a class="report-link" href="https://github.com/HedgePlays2/HedgePlays2.github.io/issues/new?title=Arcade%20problem%3A%20Sonic%201%20Web&body=I'm%20reporting%20a%20problem%20with%20**Sonic%201%20Web**%20on%20Hedge%20Web%20Arcade.%0A%0A**What%20happened%3F**%0A%3C!--%20Describe%20the%20problem%20--%3E%0A%0A**Device%2Fbrowser%20(optional)%3A**%0A%3C!--%20e.g.%20Chromebook%2C%20Chrome%20--%3E" target="_blank" rel="noopener noreferrer">Report a Problem</a>
+    </div>
+
+    <div class="card">
+      <img class="game-cover" src="https://images.nintendolife.com/2e22419c01ca4/na.900x.jpg" alt="Sonic the Hedgehog 2 original cover art" loading="lazy">
+      <h2>Sonic 2 Web Port</h2>
+      <p>Sonic 2 browser port.</p>
+      <span class="creator-label">Not Hedge Project</span>
+      <br>
+      <a href="Sonic2-Web-Port/">Play Now</a>
+    
+      <a class="report-link" href="https://github.com/HedgePlays2/HedgePlays2.github.io/issues/new?title=Arcade%20problem%3A%20Sonic%202%20Web%20Port&body=I'm%20reporting%20a%20problem%20with%20**Sonic%202%20Web%20Port**%20on%20Hedge%20Web%20Arcade.%0A%0A**What%20happened%3F**%0A%3C!--%20Describe%20the%20problem%20--%3E%0A%0A**Device%2Fbrowser%20(optional)%3A**%0A%3C!--%20e.g.%20Chromebook%2C%20Chrome%20--%3E" target="_blank" rel="noopener noreferrer">Report a Problem</a>
+    </div>
+
+    <div class="card">
+      <img class="game-cover" src="https://cdn2.steamgriddb.com/logo/85353d3b2f39b9c9b5ee3576578c04b7.png" alt="Sonic Robo Blast 2 logo artwork" loading="lazy">
+      <h2>Sonic Robo Blast 2 Web</h2>
+      <p>Play Sonic Robo Blast 2 directly in your browser.</p>
+      <span class="creator-label">Web Port by gvbvdxx</span>
+      <br>
+      <a href="https://srb2web.gvbvdxx.me/">Play Now</a>
+    
+      <a class="report-link" href="https://github.com/HedgePlays2/HedgePlays2.github.io/issues/new?title=Arcade%20problem%3A%20Sonic%20Robo%20Blast%202%20Web&body=I'm%20reporting%20a%20problem%20with%20**Sonic%20Robo%20Blast%202%20Web**%20on%20Hedge%20Web%20Arcade.%0A%0A**What%20happened%3F**%0A%3C!--%20Describe%20the%20problem%20--%3E%0A%0A**Device%2Fbrowser%20(optional)%3A**%0A%3C!--%20e.g.%20Chromebook%2C%20Chrome%20--%3E" target="_blank" rel="noopener noreferrer">Report a Problem</a>
+    </div>
+
+    <div class="card">
+      <img class="game-cover" src="https://cdn.thegamesdb.net/images/original/boxart/front/126750-1.jpg" alt="Sonic 3 A.I.R. cover artwork" loading="lazy">
+      <h2>Sonic 3 A.I.R. Web</h2>
+      <p>Play Sonic 3 A.I.R. in your browser. Requires an original Sonic 3 & Knuckles ROM.</p>
+      <span class="creator-label">Community Web Port</span>
+      <br>
+      <a href="https://projects.sappharad.com/s3air_ios/20260328_beta/sonic3air_web.html">Play Now</a>
+    
+      <a class="report-link" href="https://github.com/HedgePlays2/HedgePlays2.github.io/issues/new?title=Arcade%20problem%3A%20Sonic%203%20A.I.R.%20Web&body=I'm%20reporting%20a%20problem%20with%20**Sonic%203%20A.I.R.%20Web**%20on%20Hedge%20Web%20Arcade.%0A%0A**What%20happened%3F**%0A%3C!--%20Describe%20the%20problem%20--%3E%0A%0A**Device%2Fbrowser%20(optional)%3A**%0A%3C!--%20e.g.%20Chromebook%2C%20Chrome%20--%3E" target="_blank" rel="noopener noreferrer">Report a Problem</a>
+    </div>
+
+    
+
+    <div class="card">
+      <img class="game-cover" src="https://gaming-cdn.com/images/products/13784/orig/deltarune-pc-mac-game-steam-cover.jpg?v=1747841012" alt="DELTARUNE cover artwork" loading="lazy">
+      <h2>DELTARUNE Chapters 1–4 Web</h2>
+      <p>A browser version of DELTARUNE Chapters 1–4.</p>
+      <span class="creator-label">Web Port by Mollomm1</span>
+      <br>
+      <a href="https://mollomm1.github.io/test/">Play Now</a>
+    
+      <a class="report-link" href="https://github.com/HedgePlays2/HedgePlays2.github.io/issues/new?title=Arcade%20problem%3A%20DELTARUNE%20Chapters%201%E2%80%934%20Web&body=I'm%20reporting%20a%20problem%20with%20**DELTARUNE%20Chapters%201%E2%80%934%20Web**%20on%20Hedge%20Web%20Arcade.%0A%0A**What%20happened%3F**%0A%3C!--%20Describe%20the%20problem%20--%3E%0A%0A**Device%2Fbrowser%20(optional)%3A**%0A%3C!--%20e.g.%20Chromebook%2C%20Chrome%20--%3E" target="_blank" rel="noopener noreferrer">Report a Problem</a>
+    </div>
+
+    <div class="card">
+      <img class="game-cover" src="https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1671210/library_hero.jpg" alt="DELTARUNE official library artwork" loading="lazy">
+      <h2>DELTARUNE Web</h2>
+      <p>A DELTARUNE web port hosted by Hedge; the port itself was not created by Hedge.</p>
+      <span class="creator-label">Third-Party Web Port · Hosted by Hedge</span>
+      <br>
+      <a href="https://hedgeplays2.github.io/Deltarune-Web/">Play Now</a>
+    
+      <a class="report-link" href="https://github.com/HedgePlays2/HedgePlays2.github.io/issues/new?title=Arcade%20problem%3A%20DELTARUNE%20Web&body=I'm%20reporting%20a%20problem%20with%20**DELTARUNE%20Web**%20on%20Hedge%20Web%20Arcade.%0A%0A**What%20happened%3F**%0A%3C!--%20Describe%20the%20problem%20--%3E%0A%0A**Device%2Fbrowser%20(optional)%3A**%0A%3C!--%20e.g.%20Chromebook%2C%20Chrome%20--%3E" target="_blank" rel="noopener noreferrer">Report a Problem</a>
+    </div>
+
+    <div class="card">
+      <img class="game-cover" src="https://cdn2.steamgriddb.com/grid/ff642e672f4a93a56662255daf2d4d46.png" alt="UNDERTALE artwork" loading="lazy">
+      <h2>UNDERTALE Web</h2>
+      <p>A fan-made browser port of UNDERTALE. The site is currently showing a maintenance page.</p>
+      <span class="creator-label">Fan Project by .shortpie.</span>
+      <br>
+      <a href="https://undertale.win/">Visit Site</a>
+    
+      <a class="report-link" href="https://github.com/HedgePlays2/HedgePlays2.github.io/issues/new?title=Arcade%20problem%3A%20UNDERTALE%20Web&body=I'm%20reporting%20a%20problem%20with%20**UNDERTALE%20Web**%20on%20Hedge%20Web%20Arcade.%0A%0A**What%20happened%3F**%0A%3C!--%20Describe%20the%20problem%20--%3E%0A%0A**Device%2Fbrowser%20(optional)%3A**%0A%3C!--%20e.g.%20Chromebook%2C%20Chrome%20--%3E" target="_blank" rel="noopener noreferrer">Report a Problem</a>
+    </div>
+
+    <div class="card">
+      <img class="game-cover" src="https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1671210/library_hero.jpg" alt="DELTARUNE official library artwork" loading="lazy">
+      <h2>DELTARUNE Web — Orchard Port</h2>
+      <p>A fan-made browser port of DELTARUNE hosted on Orchard. This is a separate web version from the other DELTARUNE entries in the arcade.</p>
+      <span class="creator-label">Third-Party Web Port · Not Made by Hedge</span>
+      <br>
+      <a href="https://orchard.vinetrap.net/index.html" target="_blank" rel="noopener noreferrer">Play Now</a>
+      <a class="report-link" href="https://github.com/HedgePlays2/HedgePlays2.github.io/issues/new?title=Arcade%20problem%3A%20DELTARUNE%20Web%20Orchard%20Port&body=I'm%20reporting%20a%20problem%20with%20the%20DELTARUNE%20Web%20Orchard%20Port%20on%20Hedge%20Web%20Arcade.%0A%0A**What%20happened%3F**%0A%3C!--%20Describe%20the%20problem%20--%3E%0A%0A**Device%2Fbrowser%20(optional)%3A**%0A%3C!--%20e.g.%20Chromebook%2C%20Chrome%20--%3E" target="_blank" rel="noopener noreferrer">Report a Problem</a>
+    </div>
+
+    <div class="card">
+      <img class="game-cover" src="https://images.stopgame.ru/games/logos/30332/undertale_yellow-square.jpg" alt="Undertale Yellow cover artwork" loading="lazy" referrerpolicy="no-referrer">
+      <h2>Undertale Yellow Web</h2>
+      <p>Play the fan-made UNDERTALE prequel starring Clover, the human with the yellow SOUL.</p>
+      <span class="creator-label">Third-Party Web Version · Not Made by Hedge</span>
+      <br>
+      <a href="https://yellow.undertale.win/" target="_blank" rel="noopener noreferrer">Play Now</a>
+      <a class="report-link" href="https://github.com/HedgePlays2/HedgePlays2.github.io/issues/new?title=Arcade%20problem%3A%20Undertale%20Yellow%20Web&body=I'm%20reporting%20a%20problem%20with%20**Undertale%20Yellow%20Web**%20on%20Hedge%20Web%20Arcade.%0A%0A**What%20happened%3F**%0A%0A**Device%2Fbrowser%20(optional)%3A**" target="_blank" rel="noopener noreferrer">Report a Problem</a>
+    </div>
+
+    <div class="card">
+      <img class="game-cover" src="https://cdn.jsdelivr.net/gh/aKevbo/lumassets@39dcf72cfd3d38396758105fcd0a41ac651a0bc1/backrooms/Build/WebGL.jpg" alt="Backrooms game loading artwork" loading="lazy" referrerpolicy="no-referrer">
+      <h2>Backrooms Web</h2>
+      <p>A browser-based Backrooms game from the HedgePlays2 GitHub collection.</p>
+      <span class="creator-label">Third-Party Game · Not Made by Hedge</span>
+      <br>
+      <a href="https://hedgeplays2.github.io/Backrooms-Web/" target="_blank" rel="noopener noreferrer">Play Now</a>
+      <a href="https://github.com/HedgePlays2/Backrooms-Web" target="_blank" rel="noopener noreferrer">Source Repository</a>
+      <a class="report-link" href="https://github.com/HedgePlays2/HedgePlays2.github.io/issues/new?title=Arcade%20problem%3A%20Backrooms%20Web&body=I'm%20reporting%20a%20problem%20with%20**Backrooms%20Web**%20on%20Hedge%20Web%20Arcade.%0A%0A**What%20happened%3F**%0A%0A**Device%2Fbrowser%20(optional)%3A**" target="_blank" rel="noopener noreferrer">Report a Problem</a>
+    </div>
+
+    <div class="card">
+      <img class="game-cover" src="https://www.gamebass.com/games/images/com_RPG_Adventure_Puzzle_bendy_and_the_ink_machine/55a2c3c6ca80408fb9b9cfc685653e19.png" alt="Bendy and the Ink Machine original cover art" loading="lazy">
+      <h2>Bendy and the Ink Machine Web</h2>
+      <p>A web port of Bendy and the Ink Machine.</p>
+      <span class="creator-label">Web Port by Crackers</span>
+      <br>
+      <a href="BATIM-Web/">Play Now</a>
+    
+      <a class="report-link" href="https://github.com/HedgePlays2/HedgePlays2.github.io/issues/new?title=Arcade%20problem%3A%20Bendy%20and%20the%20Ink%20Machine%20Web&body=I'm%20reporting%20a%20problem%20with%20**Bendy%20and%20the%20Ink%20Machine%20Web**%20on%20Hedge%20Web%20Arcade.%0A%0A**What%20happened%3F**%0A%3C!--%20Describe%20the%20problem%20--%3E%0A%0A**Device%2Fbrowser%20(optional)%3A**%0A%3C!--%20e.g.%20Chromebook%2C%20Chrome%20--%3E" target="_blank" rel="noopener noreferrer">Report a Problem</a>
+    </div>
+
+
+<div class="card">
+      <img class="game-cover" src="https://www.sega.jp/files/co/wp-content/uploads/2018/05/sonicmainiap_01.jpg" alt="Sonic Mania Plus official SEGA promotional artwork" loading="lazy" referrerpolicy="no-referrer">
+      <h2>Sonic Mania Plus Web</h2>
+      <p>A web version of Sonic Mania Plus.</p>
+      <span class="creator-label">Not Made by Hedge</span>
+      <br>
+      <a href="Sonic-Mania-Plus-WEB/">Play Now</a>
+    
+      <a class="report-link" href="https://github.com/HedgePlays2/HedgePlays2.github.io/issues/new?title=Arcade%20problem%3A%20Sonic%20Mania%20Plus%20Web&body=I'm%20reporting%20a%20problem%20with%20**Sonic%20Mania%20Plus%20Web**%20on%20Hedge%20Web%20Arcade.%0A%0A**What%20happened%3F**%0A%3C!--%20Describe%20the%20problem%20--%3E%0A%0A**Device%2Fbrowser%20(optional)%3A**%0A%3C!--%20e.g.%20Chromebook%2C%20Chrome%20--%3E" target="_blank" rel="noopener noreferrer">Report a Problem</a>
+    </div>
+
+    <div class="card">
+      <img class="game-cover" src="https://www.sonicstadium.org/uploads/monthly_2024_01/SG015-SonicCDUS.png.acc09e053ee0632d0f9eddf32fc41a25.png" alt="Sonic CD original cover art" loading="lazy">
+      <h2>Sonic CD Web</h2>
+      <p>A web version originally made by Crush Arcade.</p>
+      <span class="creator-label">Originally by Crush Arcade</span>
+      <br>
+      <a href="Sonic-CD-Web/">Play Now</a>
+    
+      <a class="report-link" href="https://github.com/HedgePlays2/HedgePlays2.github.io/issues/new?title=Arcade%20problem%3A%20Sonic%20CD%20Web&body=I'm%20reporting%20a%20problem%20with%20**Sonic%20CD%20Web**%20on%20Hedge%20Web%20Arcade.%0A%0A**What%20happened%3F**%0A%3C!--%20Describe%20the%20problem%20--%3E%0A%0A**Device%2Fbrowser%20(optional)%3A**%0A%3C!--%20e.g.%20Chromebook%2C%20Chrome%20--%3E" target="_blank" rel="noopener noreferrer">Report a Problem</a>
+    </div>
+
+
+    <div class="card">
+      <img class="game-cover" src="https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/1697663417-cuphead-653049a099609.jpg?crop=0.941xw%3A0.941xh%3B0.0176xw%2C0.0240xh&resize=980%3A%2A" alt="Cuphead original cover art" loading="lazy">
+      <h2>Cuphead Web</h2>
+      <p>A browser version of Cuphead.</p>
+      <span class="creator-label">Not Made by Hedge</span>
+      <br>
+      <a href="Cuphead-Web/">Play Now</a>
+    
+      <a class="report-link" href="https://github.com/HedgePlays2/HedgePlays2.github.io/issues/new?title=Arcade%20problem%3A%20Cuphead%20Web&body=I'm%20reporting%20a%20problem%20with%20**Cuphead%20Web**%20on%20Hedge%20Web%20Arcade.%0A%0A**What%20happened%3F**%0A%3C!--%20Describe%20the%20problem%20--%3E%0A%0A**Device%2Fbrowser%20(optional)%3A**%0A%3C!--%20e.g.%20Chromebook%2C%20Chrome%20--%3E" target="_blank" rel="noopener noreferrer">Report a Problem</a>
+    </div>
+
+    <div class="card">
+      <img class="game-cover" src="https://images.igdb.com/igdb/image/upload/t_cover_big_2x/co2c4p.jpg" alt="Baldi's Basics Plus official artwork" loading="lazy">
+      <h2>Baldi's Basics Plus Web</h2>
+      <p>A browser version of Baldi's Basics Plus.</p>
+      <span class="creator-label">Not Made by Hedge</span>
+      <br>
+      <a href="Baldi-s-Basics-Plus-Web/">Play Now</a>
+    
+      <a class="report-link" href="https://github.com/HedgePlays2/HedgePlays2.github.io/issues/new?title=Arcade%20problem%3A%20Baldi's%20Basics%20Plus%20Web&body=I'm%20reporting%20a%20problem%20with%20**Baldi's%20Basics%20Plus%20Web**%20on%20Hedge%20Web%20Arcade.%0A%0A**What%20happened%3F**%0A%3C!--%20Describe%20the%20problem%20--%3E%0A%0A**Device%2Fbrowser%20(optional)%3A**%0A%3C!--%20e.g.%20Chromebook%2C%20Chrome%20--%3E" target="_blank" rel="noopener noreferrer">Report a Problem</a>
+    </div>
+
+    <div class="card">
+      <img class="game-cover" src="https://images.stopgame.ru/games/logos/35711/c560x560/C0ABs78025fvSggPkqkr9g/sonic_and_the_fallen_star-square.jpg" alt="Sonic and the Fallen Star original artwork" loading="lazy">
+      <h2>Sonic and the Fallen Star</h2>
+      <p>A browser port of the Sonic fangame.</p>
+      <p class="stability-note">⚠ Stability notice: This port may crash unexpectedly. I’m investigating ways to improve its stability.</p>
+      <span class="creator-label">Original by Ugs</span>
+      <br>
+      <a href="Sonic-and-the-Fallen-Star-Web/">Play Now</a>
+    
+      <a class="report-link" href="https://github.com/HedgePlays2/HedgePlays2.github.io/issues/new?title=Arcade%20problem%3A%20Sonic%20and%20the%20Fallen%20Star&body=I'm%20reporting%20a%20problem%20with%20**Sonic%20and%20the%20Fallen%20Star**%20on%20Hedge%20Web%20Arcade.%0A%0A**What%20happened%3F**%0A%3C!--%20Describe%20the%20problem%20--%3E%0A%0A**Device%2Fbrowser%20(optional)%3A**%0A%3C!--%20e.g.%20Chromebook%2C%20Chrome%20--%3E" target="_blank" rel="noopener noreferrer">Report a Problem</a>
+    </div>
+
+    <div class="card">
+      <img class="game-cover" src="https://retromtl.com/cdn/shop/files/DSCN2407-2_1024x1024%402x.jpg?v=1691675727" alt="Super Mario 64 original Nintendo 64 cover art" loading="lazy">
+      <h2>Super Mario 64 Web</h2>
+      <p>Play Super Mario 64 in your browser.</p>
+      <span class="creator-label">Fan Port by Andrew Nakas</span>
+      <br>
+      <a href="https://hedgeplays2.github.io/sm64ex-wasm/">Play Now</a>
+    
+      <a class="report-link" href="https://github.com/HedgePlays2/HedgePlays2.github.io/issues/new?title=Arcade%20problem%3A%20Super%20Mario%2064%20Web&body=I'm%20reporting%20a%20problem%20with%20**Super%20Mario%2064%20Web**%20on%20Hedge%20Web%20Arcade.%0A%0A**What%20happened%3F**%0A%3C!--%20Describe%20the%20problem%20--%3E%0A%0A**Device%2Fbrowser%20(optional)%3A**%0A%3C!--%20e.g.%20Chromebook%2C%20Chrome%20--%3E" target="_blank" rel="noopener noreferrer">Report a Problem</a>
+    </div>
+
+    <div class="card">
+      <img class="game-cover" src="https://pisces.bbystatic.com/image2/BestBuy_US/images/products/c79b525d-58ef-4762-8dfb-dfb30b5421e5.jpg%3BmaxHeight%3D1920%3BmaxWidth%3D900?format=webp" alt="Super Mario Galaxy original cover art" loading="lazy">
+      <h2>Super Mario Galaxy Web</h2>
+      <p>A browser port of Super Mario Galaxy.</p>
+      <span class="creator-label">Not Made by Hedge</span>
+      <br>
+      <a href="SMGwebport/">Play Now</a>
+    
+      <a class="report-link" href="https://github.com/HedgePlays2/HedgePlays2.github.io/issues/new?title=Arcade%20problem%3A%20Super%20Mario%20Galaxy%20Web&body=I'm%20reporting%20a%20problem%20with%20**Super%20Mario%20Galaxy%20Web**%20on%20Hedge%20Web%20Arcade.%0A%0A**What%20happened%3F**%0A%3C!--%20Describe%20the%20problem%20--%3E%0A%0A**Device%2Fbrowser%20(optional)%3A**%0A%3C!--%20e.g.%20Chromebook%2C%20Chrome%20--%3E" target="_blank" rel="noopener noreferrer">Report a Problem</a>
+    </div>
+
+    <div class="card">
+      <img class="game-cover" src="https://img.itch.zone/aW1hZ2UvNzc5NDQ2LzQ1ODE4MTEucG5n/original/STrqxE.png" alt="Sonic Maker Online level editor gameplay screenshot" loading="lazy">
+      <h2>Sonic Maker Online</h2>
+      <p>Create Classic Sonic-style stages by placing terrain, obstacles, and enemies, then switch into gameplay to test your level. This is an unfinished, canceled prototype.</p>
+      <span class="creator-label">Fan-Made by Aurora_Digital_ · Canceled Prototype</span>
+      <br>
+      <a href="https://aurora-digital.itch.io/sonicmaker" target="_blank" rel="noopener noreferrer">Play Now</a>
+      <a class="report-link" href="https://github.com/HedgePlays2/HedgePlays2.github.io/issues/new?title=Arcade%20problem%3A%20Sonic%20Maker%20Online&body=I'm%20reporting%20a%20problem%20with%20**Sonic%20Maker%20Online**%20on%20Hedge%20Web%20Arcade.%0A%0A**What%20happened%3F**%0A%3C!--%20Describe%20the%20problem%20--%3E%0A%0A**Device%2Fbrowser%20(optional)%3A**%0A%3C!--%20e.g.%20Chromebook%2C%20Chrome%20--%3E" target="_blank" rel="noopener noreferrer">Report a Problem</a>
+    </div>
+
+    <div class="card">
+      <img class="game-cover" src="https://res.cloudinary.com/canonical/image/fetch/f_auto%2Cq_auto%2Cfl_sanitize%2Cw_819/https%3A%2F%2Fdashboard.snapcraft.io%2Fsite_media%2Fappmedia%2F2021%2F06%2Fsm127-image2.png" alt="Super Mario 127 nighttime forest gameplay screenshot" loading="lazy">
+      <h2>Super Mario 127</h2>
+      <p>Explore sandbox-style 2D Mario levels, collect Shine Sprites and Star Coins, use F.L.U.D.D., and build your own stages with the level editor.</p>
+      <span class="creator-label">Fan-Made by Solarshine Studios · Not Made by Hedge</span>
+      <br>
+      <a href="https://levelsharesquare.com/html5/supermario127/index.html" target="_blank" rel="noopener noreferrer">Play Now</a>
+      <a class="report-link" href="https://github.com/HedgePlays2/HedgePlays2.github.io/issues/new?title=Arcade%20problem%3A%20Super%20Mario%20127&body=I'm%20reporting%20a%20problem%20with%20**Super%20Mario%20127**%20on%20Hedge%20Web%20Arcade.%0A%0A**What%20happened%3F**%0A%3C!--%20Describe%20the%20problem%20--%3E%0A%0A**Device%2Fbrowser%20(optional)%3A**%0A%3C!--%20e.g.%20Chromebook%2C%20Chrome%20--%3E" target="_blank" rel="noopener noreferrer">Report a Problem</a>
+    </div>
+
+    <div class="card">
+      <img class="game-cover" src="https://i1.sndcdn.com/artworks-PNBHyrsjnFt8on8f-Uywyjw-t500x500.jpg" alt="Capuchin game artwork" loading="lazy">
+      <h2>Capuchin Web</h2>
+      <p>A browser port of Capuchin.</p>
+      <span class="creator-label">Not Made by Hedge</span>
+      <br>
+      <a href="Capuchin/">Play Now</a>
+    
+      <a class="report-link" href="https://github.com/HedgePlays2/HedgePlays2.github.io/issues/new?title=Arcade%20problem%3A%20Capuchin%20Web&body=I'm%20reporting%20a%20problem%20with%20**Capuchin%20Web**%20on%20Hedge%20Web%20Arcade.%0A%0A**What%20happened%3F**%0A%3C!--%20Describe%20the%20problem%20--%3E%0A%0A**Device%2Fbrowser%20(optional)%3A**%0A%3C!--%20e.g.%20Chromebook%2C%20Chrome%20--%3E" target="_blank" rel="noopener noreferrer">Report a Problem</a>
+    </div>
+
+    <div class="card">
+      <img class="game-cover" src="https://static.wikia.nocookie.net/allthetropes/images/e/e7/The_Happyhills_Homicide_Ad.jpeg/revision/latest/scale-to-width-down/1200?cb=20221119204125" alt="Happyhills Homicide original promotional art" loading="lazy">
+      <h2>Happyhills Homicide 1</h2>
+      <p>A browser port of Happyhills Homicide.</p>
+      <span class="creator-label">Not Made by Hedge</span>
+      <br>
+      <a href="happyhills_homicide_1_webport/">Play Now</a>
+    
+      <a class="report-link" href="https://github.com/HedgePlays2/HedgePlays2.github.io/issues/new?title=Arcade%20problem%3A%20Happyhills%20Homicide%201&body=I'm%20reporting%20a%20problem%20with%20**Happyhills%20Homicide%201**%20on%20Hedge%20Web%20Arcade.%0A%0A**What%20happened%3F**%0A%3C!--%20Describe%20the%20problem%20--%3E%0A%0A**Device%2Fbrowser%20(optional)%3A**%0A%3C!--%20e.g.%20Chromebook%2C%20Chrome%20--%3E" target="_blank" rel="noopener noreferrer">Report a Problem</a>
+    </div>
+
+    <div class="card">
+      <img class="game-cover" src="https://images.launchbox-app.com/2645d5aa-1e55-4d19-8a0a-ccca9ef327d6.png" alt="Sonic Classic Heroes cover art" loading="lazy">
+      <h2>Sonic Classic Heroes</h2>
+      <p>Play Sonic Classic Heroes in your browser.</p>
+      <span class="creator-label">Not Made by Hedge</span>
+      <br>
+      <a href="Sonic-Classic-Heroes-Web/">Play Now</a>
+    
+      <a class="report-link" href="https://github.com/HedgePlays2/HedgePlays2.github.io/issues/new?title=Arcade%20problem%3A%20Sonic%20Classic%20Heroes&body=I'm%20reporting%20a%20problem%20with%20**Sonic%20Classic%20Heroes**%20on%20Hedge%20Web%20Arcade.%0A%0A**What%20happened%3F**%0A%3C!--%20Describe%20the%20problem%20--%3E%0A%0A**Device%2Fbrowser%20(optional)%3A**%0A%3C!--%20e.g.%20Chromebook%2C%20Chrome%20--%3E" target="_blank" rel="noopener noreferrer">Report a Problem</a>
+    </div>
+
+
+
+    <div class="card">
+      <img class="game-cover" src="https://images.igdb.com/igdb/image/upload/t_1080p/coa2nw.jpg" alt="Garten of Banban original cover art" loading="lazy">
+      <h2>Garten of Banban 1</h2>
+      <p>A browser port of Garten of Banban 1.</p>
+      <span class="creator-label">Not Made by Hedge</span>
+      <br>
+      <a href="garten-of-banban/Garten%20of%20Banban%201.html">Play Now</a>
+    
+      <a class="report-link" href="https://github.com/HedgePlays2/HedgePlays2.github.io/issues/new?title=Arcade%20problem%3A%20Garten%20of%20Banban%201&body=I'm%20reporting%20a%20problem%20with%20**Garten%20of%20Banban%201**%20on%20Hedge%20Web%20Arcade.%0A%0A**What%20happened%3F**%0A%3C!--%20Describe%20the%20problem%20--%3E%0A%0A**Device%2Fbrowser%20(optional)%3A**%0A%3C!--%20e.g.%20Chromebook%2C%20Chrome%20--%3E" target="_blank" rel="noopener noreferrer">Report a Problem</a>
+    </div>
+
+    <div class="card">
+      <img class="game-cover" src="https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/698780/library_hero.jpg" alt="Doki Doki Literature Club artwork" loading="lazy">
+      <h2>Doki Doki Literature Club! Web</h2>
+      <p>A browser port of Doki Doki Literature Club, hosted by Hedge. The original game and port are not Hedge creations.</p>
+      <span class="creator-label">Third-Party Web Port · Hosted by Hedge</span>
+      <br>
+      <a href="https://hedgeplays2.github.io/DDLC-Web-Port/">Play Now</a>
+    
+      <a class="report-link" href="https://github.com/HedgePlays2/HedgePlays2.github.io/issues/new?title=Arcade%20problem%3A%20Doki%20Doki%20Literature%20Club!%20Web&body=I'm%20reporting%20a%20problem%20with%20**Doki%20Doki%20Literature%20Club!%20Web**%20on%20Hedge%20Web%20Arcade.%0A%0A**What%20happened%3F**%0A%3C!--%20Describe%20the%20problem%20--%3E%0A%0A**Device%2Fbrowser%20(optional)%3A**%0A%3C!--%20e.g.%20Chromebook%2C%20Chrome%20--%3E" target="_blank" rel="noopener noreferrer">Report a Problem</a>
+    </div>
+
+    <div class="card">
+      <img class="game-cover" src="https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/376870/library_hero.jpg" alt="Minecraft Story Mode artwork" loading="lazy">
+      <h2>Minecraft: Story Mode Web</h2>
+      <p>A third-party Minecraft: Story Mode web port hosted by Hedge. Game files and port are not Hedge's work.</p>
+      <span class="creator-label">Third-Party Web Port · Hosted by Hedge</span>
+      <br>
+      <a href="https://hedgeplays2.github.io/mcsm-web-port/">Play Now</a>
+    
+      <a class="report-link" href="https://github.com/HedgePlays2/HedgePlays2.github.io/issues/new?title=Arcade%20problem%3A%20Minecraft%3A%20Story%20Mode%20Web&body=I'm%20reporting%20a%20problem%20with%20**Minecraft%3A%20Story%20Mode%20Web**%20on%20Hedge%20Web%20Arcade.%0A%0A**What%20happened%3F**%0A%3C!--%20Describe%20the%20problem%20--%3E%0A%0A**Device%2Fbrowser%20(optional)%3A**%0A%3C!--%20e.g.%20Chromebook%2C%20Chrome%20--%3E" target="_blank" rel="noopener noreferrer">Report a Problem</a>
+    </div>
+
+    <div class="card">
+      <img class="game-cover" src="https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/376870/library_hero.jpg" alt="Minecraft Story Mode artwork" loading="lazy">
+      <h2>Minecraft: Story Mode Web — Alternate Port</h2>
+      <p>Another third-party Minecraft: Story Mode web port hosted by Hedge. Not made by Hedge.</p>
+      <span class="creator-label">Third-Party Web Port · Hosted by Hedge</span>
+      <br>
+      <a href="https://hedgeplays2.github.io/mcsmw/">Play Now</a>
+    
+      <a class="report-link" href="https://github.com/HedgePlays2/HedgePlays2.github.io/issues/new?title=Arcade%20problem%3A%20Minecraft%3A%20Story%20Mode%20Web%20%E2%80%94%20Alternate%20Port&body=I'm%20reporting%20a%20problem%20with%20**Minecraft%3A%20Story%20Mode%20Web%20%E2%80%94%20Alternate%20Port**%20on%20Hedge%20Web%20Arcade.%0A%0A**What%20happened%3F**%0A%3C!--%20Describe%20the%20problem%20--%3E%0A%0A**Device%2Fbrowser%20(optional)%3A**%0A%3C!--%20e.g.%20Chromebook%2C%20Chrome%20--%3E" target="_blank" rel="noopener noreferrer">Report a Problem</a>
+    </div>
+
+    <div class="card">
+      <img class="card-image" src="https://i1.sndcdn.com/artworks-BSuusjvdEz6PCSVI-8zLDCQ-t1080x1080.jpg" alt="Sonic the Hedgehog Megamix cover artwork" loading="lazy" referrerpolicy="no-referrer">
+      <h2>Sonic Megamix V5.0 Web</h2>
+      <p>Play the Sonic Megamix V5.0 web port hosted on Hedge's GitHub Pages.</p>
+      <span class="creator-label">Community Project · Hosted by Hedge</span>
+      <br>
+      <a href="https://hedgeplays2.github.io/Sonic-Megamix-V5.0-Web/">Play Now</a>
+    
+      <a class="report-link" href="https://github.com/HedgePlays2/HedgePlays2.github.io/issues/new?title=Arcade%20problem%3A%20Sonic%20Megamix%20V5.0%20Web&body=I'm%20reporting%20a%20problem%20with%20**Sonic%20Megamix%20V5.0%20Web**%20on%20Hedge%20Web%20Arcade.%0A%0A**What%20happened%3F**%0A%3C!--%20Describe%20the%20problem%20--%3E%0A%0A**Device%2Fbrowser%20(optional)%3A**%0A%3C!--%20e.g.%20Chromebook%2C%20Chrome%20--%3E" target="_blank" rel="noopener noreferrer">Report a Problem</a>
+    </div>
+
+    <div class="card">
+      <img class="card-image" src="https://assets.gamepur.com/wp-content/uploads/2022/07/25100058/SonicEXE.jpg" alt="Sonic.EXE horror title screen artwork" loading="lazy" referrerpolicy="no-referrer">
+      <h2>Sonic.EXE Web</h2>
+      <p>A browser version of Sonic.EXE hosted by Hedge.</p>
+      <span class="creator-label">Community Project · Hosted by Hedge</span>
+      <p>⚠️ <strong>Hedge's Warning:</strong> This game is currently not working. We're aware of the issue, so it may not launch or play correctly.</p>
+      <br>
+      <a href="https://hedgeplays2.github.io/Sonic.EXE/">Play Now</a>
+    
+      <a class="report-link" href="https://github.com/HedgePlays2/HedgePlays2.github.io/issues/new?title=Arcade%20problem%3A%20Sonic.EXE%20Web&body=I'm%20reporting%20a%20problem%20with%20**Sonic.EXE%20Web**%20on%20Hedge%20Web%20Arcade.%0A%0A**What%20happened%3F**%0A%3C!--%20Describe%20the%20problem%20--%3E%0A%0A**Device%2Fbrowser%20(optional)%3A**%0A%3C!--%20e.g.%20Chromebook%2C%20Chrome%20--%3E" target="_blank" rel="noopener noreferrer">Report a Problem</a>
+    </div>
+
+    <div class="card">
+      <img class="card-image" src="https://raw.githubusercontent.com/HedgePlays2/SonicWebHog/master/sprites/title.png" alt="Sonic The Webhog original title screen" loading="lazy" referrerpolicy="no-referrer">
+      <h2>Sonic The Webhog</h2>
+      <p>A third-party 2D Sonic browser game hosted by Hedge.</p>
+      <span class="creator-label">Third-Party Game · Not Made by Hedge</span>
+      <p>⚠️ <strong>Hedge's Warning:</strong> This is one of the rougher projects hosted here. Expect a poor experience.</p>
+      <br>
+      <a href="https://hedgeplays2.github.io/SonicWebHog/">Play Now</a>
+    
+      <a class="report-link" href="https://github.com/HedgePlays2/HedgePlays2.github.io/issues/new?title=Arcade%20problem%3A%20Sonic%20The%20Webhog&body=I'm%20reporting%20a%20problem%20with%20**Sonic%20The%20Webhog**%20on%20Hedge%20Web%20Arcade.%0A%0A**What%20happened%3F**%0A%3C!--%20Describe%20the%20problem%20--%3E%0A%0A**Device%2Fbrowser%20(optional)%3A**%0A%3C!--%20e.g.%20Chromebook%2C%20Chrome%20--%3E" target="_blank" rel="noopener noreferrer">Report a Problem</a>
+    </div>
+
+    <div class="card">
+      <img class="card-image" src="https://raw.githubusercontent.com/HedgePlays2/WebSonic/master/texture/sonic.jpg" alt="Sonic texture from the WebSonic 3D engine" loading="lazy" referrerpolicy="no-referrer">
+      <h2>WebSonic</h2>
+      <p>A browser-based WebGL Sonic engine project hosted by Hedge.</p>
+      <span class="creator-label">Third-Party Engine · Hosted by Hedge</span>
+      <br>
+      <a href="https://hedgeplays2.github.io/WebSonic/">Open Project</a>
+    
+      <a class="report-link" href="https://github.com/HedgePlays2/HedgePlays2.github.io/issues/new?title=Arcade%20problem%3A%20WebSonic&body=I'm%20reporting%20a%20problem%20with%20**WebSonic**%20on%20Hedge%20Web%20Arcade.%0A%0A**What%20happened%3F**%0A%3C!--%20Describe%20the%20problem%20--%3E%0A%0A**Device%2Fbrowser%20(optional)%3A**%0A%3C!--%20e.g.%20Chromebook%2C%20Chrome%20--%3E" target="_blank" rel="noopener noreferrer">Report a Problem</a>
+    </div>
+
+    
+
+    <div class="card">
+      <img class="game-cover" src="https://mmv2api.s3.us-east-2.amazonaws.com/products/images/74457SH_lg.jpg" alt="Sonic the Hedgehog original cover art" loading="lazy">
+      <h2>Sonic 1 Forever Web</h2>
+      <p>Play the enhanced Sonic 1 Forever fan project in your browser. This is a third-party project, not made by Hedge.</p>
+      <span class="creator-label">Third-Party Web Port · Not Made by Hedge</span>
+      <br>
+      <a href="https://s1f.t4ctica1yt.workers.dev/" target="_blank" rel="noopener noreferrer">Play Now</a>
+      <a class="report-link" href="https://github.com/HedgePlays2/HedgePlays2.github.io/issues/new?title=Arcade%20problem%3A%20Sonic%201%20Forever%20Web&body=I'm%20reporting%20a%20problem%20with%20**Sonic%201%20Forever%20Web**%20on%20Hedge%20Web%20Arcade.%0A%0A**What%20happened%3F**%0A%0A**Device%2Fbrowser%20(optional)%3A**" target="_blank" rel="noopener noreferrer">Report a Problem</a>
+    </div>
+
+    <div class="card">
+      <img class="game-cover" src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/71340/header.jpg" alt="Sonic Generations 2011 artwork" loading="lazy">
+      <h2>Sonic Generations (2011) Web</h2>
+      <p>Play Sonic Generations (2011) in your browser through t4ctica1yt's web project. You must select your own Sonic Generations game folder before launching.</p>
+      <span class="creator-label">Web Port by t4ctica1yt · Not Made by Hedge</span>
+      <br>
+      <a href="https://sonicgens2011.t4ctica1yt.workers.dev/" target="_blank" rel="noopener noreferrer">Play Now</a>
+      <a class="report-link" href="https://github.com/HedgePlays2/HedgePlays2.github.io/issues/new?title=Arcade%20problem%3A%20Sonic%20Generations%202011%20Web&body=I'm%20reporting%20a%20problem%20with%20**Sonic%20Generations%20(2011)%20Web**%20on%20Hedge%20Web%20Arcade.%0A%0A**What%20happened%3F**%0A%0A**Device%2Fbrowser%20(optional)%3A**" target="_blank" rel="noopener noreferrer">Report a Problem</a>
+    </div>
+
+    <div class="card">
+      <img class="game-cover" src="https://images.nintendolife.com/2e22419c01ca4/na.900x.jpg" alt="Sonic the Hedgehog 2 original cover art" loading="lazy">
+      <h2>Sonic 2 Absolute Web</h2>
+      <p>Play the enhanced Sonic 2 Absolute fan project in your browser. This is a third-party project, not made by Hedge.</p>
+      <span class="creator-label">Third-Party Web Port · Not Made by Hedge</span>
+      <br>
+      <a href="https://s2a.t4ctica1yt.workers.dev/" target="_blank" rel="noopener noreferrer">Play Now</a>
+      <a class="report-link" href="https://github.com/HedgePlays2/HedgePlays2.github.io/issues/new?title=Arcade%20problem%3A%20Sonic%202%20Absolute%20Web&body=I'm%20reporting%20a%20problem%20with%20**Sonic%202%20Absolute%20Web**%20on%20Hedge%20Web%20Arcade.%0A%0A**What%20happened%3F**%0A%0A**Device%2Fbrowser%20(optional)%3A**" target="_blank" rel="noopener noreferrer">Report a Problem</a>
+    </div>
+  </div>
+
+
+
+  <dialog id="gameDetailsDialog" class="details-dialog" aria-labelledby="detailsTitle">
+    <div class="details-hero">
+      <img id="detailsImage" alt="">
+      <button type="button" class="details-close" id="closeGameDetails" aria-label="Close game details">×</button>
+    </div>
+    <div class="details-content">
+      <h2 id="detailsTitle"></h2>
+      <div class="details-meta" id="detailsMeta"></div>
+      <div class="details-section-title">About this game</div>
+      <p class="details-description" id="detailsDescription"></p>
+      <div id="detailsResearch"></div>
+      <div id="detailsWarnings"></div>
+      <div id="detailsNotes"></div>
+      <div class="details-actions">
+        <button type="button" class="details-play" id="detailsPlay">▶ Play Game</button>
+        <a class="details-report" id="detailsReport" target="_blank" rel="noopener noreferrer">Report a Problem</a>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="contentWarningDialog" aria-labelledby="contentWarningTitle" aria-describedby="contentWarningMessage">
+    <h2 id="contentWarningTitle">Content warning</h2>
+    <p id="contentWarningMessage"></p>
+    <div class="warning-actions">
+      <button type="button" id="cancelWarning">Go Back</button>
+      <button type="button" class="primary" id="continueWarning">Continue to Game</button>
+    </div>
+  </dialog>
+
+  <!-- Credits -->
+
+
+  <footer>
+    2026 Hedge — Hosted on GitHub Pages
+  </footer>
+
+
+  <script>
+    const gameSearch = document.getElementById("gameSearch");
+
+    const categoryFilter = document.getElementById("categoryFilter");
+    const recentToggle = document.getElementById("recentToggle");
+    const gameCount = document.getElementById("gameCount");
+    const gameGrid = document.querySelector(".grid");
+    const gameCards = Array.from(gameGrid.querySelectorAll(".card"));
+    const mobileCompatibility = {
+      "Sonic CD Web": ["Mobile Playable", "Touch Controls"],
+      "Bendy and the Ink Machine Web": ["Mobile Playable", "Touch Controls"]
+    };
+
+    // Only show mobile badges for games whose touch experience has been confirmed.
+    gameCards.forEach(card => {
+      const title = card.querySelector("h2")?.textContent.trim() || "";
+      const tags = mobileCompatibility[title];
+      if (!tags) return;
+      const tagRow = document.createElement("div");
+      tagRow.className = "compatibility-tags";
+      tagRow.setAttribute("aria-label", "Device compatibility");
+      tags.forEach(tagText => {
+        const tag = document.createElement("span");
+        tag.className = "compatibility-tag";
+        tag.textContent = (tagText === "Touch Controls" ? "🎮 " : "📱 ") + tagText;
+        tagRow.appendChild(tag);
+      });
+      const creator = card.querySelector(".creator-label");
+      if (creator) creator.insertAdjacentElement("afterend", tagRow);
+      else card.querySelector("h2")?.insertAdjacentElement("afterend", tagRow);
+    });
+
+
+    // Personal library data is saved locally in this browser; no account is needed.
+    const FAVORITES_KEY = "hedgeArcadeFavorites";
+    const PLAYED_KEY = "hedgeArcadeRecentlyPlayed";
+    const PLAY_COUNTS_KEY = "hedgeArcadePlayCounts";
+    function readLibraryList(key) {
+      try {
+        const value = JSON.parse(localStorage.getItem(key) || "[]");
+        return Array.isArray(value) ? value.filter(item => typeof item === "string") : [];
+      } catch (error) { return []; }
+    }
+    function saveLibraryList(key, items) {
+      try { localStorage.setItem(key, JSON.stringify(items)); } catch (error) {}
+    }
+    let favoriteGames = new Set(readLibraryList(FAVORITES_KEY));
+    let recentlyPlayed = readLibraryList(PLAYED_KEY);
+    let libraryView = "all";
+    function readPlayCounts() {
+      try {
+        const value = JSON.parse(localStorage.getItem(PLAY_COUNTS_KEY) || "{}");
+        return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+      } catch (error) { return {}; }
+    }
+    let playCounts = readPlayCounts();
+
+    const ACHIEVEMENTS_KEY = "hedgeArcadeAchievements";
+    const totalLaunches = () => Object.values(playCounts).reduce((sum,count) => sum + (Number(count)||0),0);
+    const uniqueGamesPlayed = () => Object.keys(playCounts).filter(title => Number(playCounts[title]) > 0).length;
+    const favoriteCount = () => favoriteGames.size;
+    const gamesInCategory = category => gameCards.filter(card => Number(playCounts[card.dataset.gameTitle || ""]) > 0 && (card.dataset.categories || "").split(" ").includes(category)).length;
+    const achievementDefinitions = [
+      {id:"first-launch",icon:"🎮",title:"First Steps",description:"Launch your first game.",category:"Getting Started",rarity:"Common",goal:1,progress:totalLaunches},
+      {id:"explorer",icon:"🧭",title:"Game Explorer",description:"Play 5 different games.",category:"Exploration",rarity:"Uncommon",goal:5,progress:uniqueGamesPlayed},
+      {id:"ten-launches",icon:"🔥",title:"On a Roll",description:"Launch games 10 times.",category:"Playing",rarity:"Common",goal:10,progress:totalLaunches},
+      {id:"favorite",icon:"⭐",title:"Collector",description:"Add a game to your favorites.",category:"Collection",rarity:"Common",goal:1,progress:favoriteCount},
+      {id:"five-favorites",icon:"💚",title:"Superfan",description:"Favorite 5 games.",category:"Collection",rarity:"Rare",goal:5,progress:favoriteCount},
+      {id:"launch-5",icon:"🕹️",title:"Just Warming Up",description:"Launch 5 games in total.",category:"Playing",rarity:"Common",goal:5,progress:totalLaunches},
+      {id:"launch-25",icon:"⚡",title:"Arcade Regular",description:"Launch games 25 times.",category:"Playing",rarity:"Uncommon",goal:25,progress:totalLaunches},
+      {id:"launch-50",icon:"💥",title:"Button Masher",description:"Launch games 50 times.",category:"Playing",rarity:"Rare",goal:50,progress:totalLaunches},
+      {id:"launch-100",icon:"👑",title:"Arcade Legend",description:"Launch games 100 times.",category:"Playing",rarity:"Legendary",goal:100,progress:totalLaunches},
+      {id:"games-10",icon:"🌎",title:"World Traveler",description:"Try 10 different games.",category:"Exploration",rarity:"Uncommon",goal:10,progress:uniqueGamesPlayed},
+      {id:"games-20",icon:"🗺️",title:"No Stone Unturned",description:"Try 20 different games.",category:"Exploration",rarity:"Epic",goal:20,progress:uniqueGamesPlayed},
+      {id:"games-30",icon:"🏅",title:"Library Conqueror",description:"Try 30 different games.",category:"Exploration",rarity:"Legendary",goal:30,progress:uniqueGamesPlayed},
+      {id:"favorites-10",icon:"💎",title:"Taste Maker",description:"Favorite 10 games.",category:"Collection",rarity:"Epic",goal:10,progress:favoriteCount},
+      {id:"favorites-20",icon:"🏆",title:"The Hoarder",description:"Favorite 20 games.",category:"Collection",rarity:"Legendary",goal:20,progress:favoriteCount},
+      {id:"sonic-fan",icon:"💨",title:"Gotta Go Fast",description:"Play 5 different Sonic games.",category:"Sonic",rarity:"Rare",goal:5,progress:() => gamesInCategory("sonic")},
+      {id:"sonic-master",icon:"🦔",title:"Blue Blur Enthusiast",description:"Play 10 different Sonic games.",category:"Sonic",rarity:"Epic",goal:10,progress:() => gamesInCategory("sonic")},
+      {id:"horror-curious",icon:"👻",title:"Brave the Dark",description:"Play 3 different horror games.",category:"Horror",rarity:"Uncommon",goal:3,progress:() => gamesInCategory("horror")},
+      {id:"horror-survivor",icon:"🩸",title:"Still Standing",description:"Play 7 different horror games.",category:"Horror",rarity:"Epic",goal:7,progress:() => gamesInCategory("horror")},
+      {id:"story-player",icon:"📖",title:"Story Seeker",description:"Play 3 RPG or story games.",category:"Story",rarity:"Uncommon",goal:3,progress:() => gamesInCategory("rpg")},
+      {id:"platform-hopper",icon:"🍄",title:"Platform Hopper",description:"Play 5 platformer games.",category:"Platformers",rarity:"Rare",goal:5,progress:() => gamesInCategory("platformer")},
+      {id:"one-more",icon:"🔁",title:"One More Round",description:"Launch the same game 5 times.",category:"Playing",rarity:"Uncommon",goal:5,progress:() => Math.max(0,...Object.values(playCounts).map(Number).filter(Number.isFinite))},
+      {id:"main-event",icon:"🎯",title:"Dedicated Player",description:"Launch the same game 10 times.",category:"Playing",rarity:"Rare",goal:10,progress:() => Math.max(0,...Object.values(playCounts).map(Number).filter(Number.isFinite))},
+      {id:"full-shelf",icon:"📚",title:"Growing Collection",description:"Favorite 3 different games.",category:"Collection",rarity:"Uncommon",goal:3,progress:favoriteCount},
+      {id:"arcade-marathon",icon:"🚀",title:"Arcade Marathon",description:"Launch games 75 times.",category:"Playing",rarity:"Epic",goal:75,progress:totalLaunches},
+      {id:"completionist",icon:"🌟",title:"Completionist",description:"Unlock every other achievement.",category:"Mastery",rarity:"Legendary",goal:24,progress:() => unlockedAchievements.size}
+    ];
+    function readAchievements() {
+      try { const value=JSON.parse(localStorage.getItem(ACHIEVEMENTS_KEY)||"[]"); return Array.isArray(value)?value:[]; }
+      catch(error) { return []; }
+    }
+    let unlockedAchievements = new Set(readAchievements());
+    function renderAchievements() {
+      achievementDefinitions.forEach(item => { if(item.progress() >= item.goal) unlockedAchievements.add(item.id); });
+      if (unlockedAchievements.size >= achievementDefinitions.length - 1) unlockedAchievements.add("completionist");
+      try { localStorage.setItem(ACHIEVEMENTS_KEY,JSON.stringify(Array.from(unlockedAchievements))); } catch(error) {}
+      const grid=document.getElementById("achievementGrid");
+      if(!grid) return;
+      const filter=document.getElementById("achievementFilter")?.value || "all";
+      grid.replaceChildren();
+      const visibleDefinitions=achievementDefinitions.filter(item => filter==="all" || (filter==="unlocked" ? unlockedAchievements.has(item.id) : !unlockedAchievements.has(item.id)));
+      visibleDefinitions.forEach(item => {
+        const unlocked=unlockedAchievements.has(item.id);
+        const current=Math.min(item.goal,Math.max(0,Number(item.progress())||0));
+        const percent=Math.min(100,Math.round(current/item.goal*100));
+        const tile=document.createElement("div");
+        tile.className="achievement-item"+(unlocked?" unlocked":"");
+        const icon=document.createElement("span"); icon.className="achievement-icon"; icon.textContent=unlocked?item.icon:"🔒";
+        const copy=document.createElement("div"); copy.className="achievement-copy";
+        const title=document.createElement("strong"); title.textContent=item.title;
+        const description=document.createElement("span"); description.textContent=item.description;
+        const rarity=document.createElement("span"); rarity.className="achievement-rarity "+item.rarity.toLowerCase(); rarity.textContent=item.rarity.toUpperCase();
+        copy.append(title,description,rarity); tile.append(icon,copy);
+        if(!unlocked){const progress=document.createElement("div");progress.className="achievement-card-progress";const fill=document.createElement("span");fill.style.width=percent+"%";progress.appendChild(fill);tile.appendChild(progress);}
+        grid.appendChild(tile);
+      });
+      const count=achievementDefinitions.filter(item=>unlockedAchievements.has(item.id)).length;
+      const total=achievementDefinitions.length;
+      document.getElementById("achievementCount").textContent=count+" / "+total;
+      document.getElementById("achievementProgressFill").style.width=Math.round(count/total*100)+"%";
+      document.getElementById("achievementProgressLabel").textContent=Math.round(count/total*100)+"% complete";
+      document.getElementById("achievementRemaining").textContent=(total-count)+" achievements to go";
+      if(!visibleDefinitions.length){const empty=document.createElement("p");empty.className="recent-played-empty";empty.textContent="Nothing in this filter yet.";grid.appendChild(empty);}
+    }
+    document.getElementById("achievementFilter").addEventListener("change",renderAchievements);
+    function renderRecentlyPlayed() {
+      const list=document.getElementById("recentlyPlayedList");
+      if(!list) return;
+      list.replaceChildren();
+      const recentCards=recentlyPlayed.map(title=>gameCards.find(card=>(card.dataset.gameTitle||card.querySelector("h2")?.textContent.trim())===title)).filter(Boolean).slice(0,4);
+      if(!recentCards.length) {
+        const empty=document.createElement("p"); empty.className="recent-played-empty"; empty.textContent="Your recently played games will appear here."; list.appendChild(empty); return;
+      }
+      recentCards.forEach(card=>{
+        const title=card.dataset.gameTitle||card.querySelector("h2")?.textContent.trim()||"Game";
+        const cover=card.querySelector(".card-image,.game-cover");
+        const playLink=Array.from(card.querySelectorAll("a")).find(link=>!link.classList.contains("report-link")&&/play|launch|open|visit/i.test(link.textContent));
+        const item=document.createElement("div"); item.className="recent-played-item";
+        if(cover){const image=document.createElement("img");image.src=cover.currentSrc||cover.src;image.alt="";image.loading="lazy";item.appendChild(image);}
+        const copy=document.createElement("div");copy.className="recent-played-copy";
+        const name=document.createElement("strong");name.textContent=title;name.title=title;copy.appendChild(name);
+        if(playLink){const button=document.createElement("button");button.type="button";button.textContent="▶ Play again";button.addEventListener("click",()=>playLink.click());copy.appendChild(button);}
+        item.appendChild(copy);list.appendChild(item);
+      });
+    }
+
+    function updateTrendingGames() {
+      const list = document.getElementById("trendingList");
+      if (!list) return;
+      const ranked = gameCards
+        .map(card => ({ card, title: card.dataset.gameTitle || card.querySelector("h2")?.textContent.trim() || "", count: Number(playCounts[card.dataset.gameTitle || ""]) || 0 }))
+        .filter(item => item.count > 0)
+        .sort((a, b) => b.count - a.count || a.title.localeCompare(b.title))
+        .slice(0, 4);
+      list.replaceChildren();
+      if (!ranked.length) {
+        const empty = document.createElement("p");
+        empty.className = "trending-empty";
+        empty.textContent = "Play a few games and your top picks will show up here.";
+        list.appendChild(empty);
+        return;
+      }
+      ranked.forEach(item => {
+        const cover = item.card.querySelector(".card-image, .game-cover");
+        const playLink = Array.from(item.card.querySelectorAll("a")).find(link => !link.classList.contains("report-link") && /play|launch|open/i.test(link.textContent));
+        const tile = document.createElement("div");
+        tile.className = "trending-item";
+        if (cover) {
+          const image = document.createElement("img");
+          image.src = cover.currentSrc || cover.src;
+          image.alt = "";
+          image.loading = "lazy";
+          tile.appendChild(image);
+        }
+        const copy = document.createElement("div");
+        copy.className = "trending-item-copy";
+        const name = document.createElement("span");
+        name.className = "trending-item-title";
+        name.textContent = item.title;
+        const count = document.createElement("span");
+        count.className = "trending-item-count";
+        count.textContent = item.count + (item.count === 1 ? " launch" : " launches");
+        copy.append(name, count);
+        if (playLink) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = "Play";
+          button.addEventListener("click", () => playLink.click());
+          copy.appendChild(button);
+        }
+        tile.appendChild(copy);
+        list.appendChild(tile);
+      });
+      renderRecentlyPlayed();
+      renderAchievements();
+    }
+
+    // These are the most recently added arcade entries.
+    const recentlyAddedTitles = new Set([
+      "Poppy Playtime: Chapter 4",
+      "Poppy Playtime: Chapter 6 — A Better Place",
+      "DELTARUNE Web",
+      "Doki Doki Literature Club! Web",
+      "Minecraft: Story Mode Web",
+      "Minecraft: Story Mode Web — Alternate Port",
+      "Sonic Megamix V5.0 Web",
+      "Sonic.EXE Web",
+      "Sonic The Webhog",
+      "WebSonic",
+      "Sonic 1 Forever + Sonic 2 Absolute Web",
+      "Sonic Triple Trouble 16-bit Web",
+      "UNDERTALE Web — Orchard Port",
+      "Sonic Maker Online",
+      "Super Mario 127",
+      "Sonic Generations (2011) Web"
+    ]);
+
+
+    // Content notes are shown only for games with known content that may surprise players.
+    const contentAdvisories = {
+      "Poppy Playtime: Chapter 4": ["Horror", "Jump scares", "Violence"],
+      "Poppy Playtime: Chapter 6 — A Better Place": ["Horror", "Jump scares", "Violence"],
+      "Bendy and the Ink Machine Web": ["Horror", "Jump scares", "Violence"],
+      "DELTARUNE Chapters 1–4 Web": ["Fantasy violence", "Dark themes"],
+      "DELTARUNE Web": ["Fantasy violence", "Dark themes"],
+      "UNDERTALE Web": ["Fantasy violence", "Dark themes"],
+      "Cuphead Web": ["Cartoon violence", "Boss combat"],
+      "Baldi's Basics Plus Web": ["Horror", "Jump scares"],
+      "Capuchin Web": ["Horror", "Jump scares"],
+      "Happyhills Homicide 1": ["Horror", "Graphic violence"],
+      "Garten of Banban 1": ["Horror", "Jump scares"],
+      "Doki Doki Literature Club! Web": ["Psychological horror", "Disturbing themes"],
+      "Sonic.EXE Web": ["Horror", "Disturbing imagery"]
+    };
+
+    const strongContentWarnings = new Set([
+      "Happyhills Homicide 1",
+      "Doki Doki Literature Club! Web",
+      "Sonic.EXE Web"
+    ]);
+
+    const warningDialog = document.getElementById("contentWarningDialog");
+    const warningMessage = document.getElementById("contentWarningMessage");
+    let pendingWarningLink = null;
+
+    document.getElementById("cancelWarning").addEventListener("click", () => {
+      warningDialog.close();
+      pendingWarningLink = null;
+    });
+
+    document.getElementById("continueWarning").addEventListener("click", () => {
+      if (!pendingWarningLink) return;
+      const destination = pendingWarningLink.href;
+      const opensNewTab = pendingWarningLink.target === "_blank";
+      warningDialog.close();
+      pendingWarningLink = null;
+      if (opensNewTab) window.open(destination, "_blank", "noopener,noreferrer");
+      else window.location.assign(destination);
+    });
+
+    gameGrid.querySelectorAll(".card").forEach(card => {
+      const title = card.querySelector("h2")?.textContent.trim() || "";
+      const advisories = contentAdvisories[title];
+      if (!advisories) return;
+
+      const labels = document.createElement("div");
+      labels.className = "content-warnings";
+      labels.setAttribute("aria-label", "Content advisories");
+      advisories.forEach(advisory => {
+        const label = document.createElement("span");
+        label.className = "content-warning";
+        label.textContent = "⚠ " + advisory;
+        labels.appendChild(label);
+      });
+
+      const creatorLabel = card.querySelector(".creator-label");
+      if (creatorLabel) creatorLabel.insertAdjacentElement("afterend", labels);
+      else card.querySelector("h2")?.insertAdjacentElement("afterend", labels);
+
+      if (strongContentWarnings.has(title)) {
+        card.querySelectorAll('a:not(.report-link)').forEach(link => {
+          link.addEventListener("click", event => {
+            event.preventDefault();
+            pendingWarningLink = link;
+            warningMessage.textContent = title + " contains " + advisories.join(", ").toLowerCase() +
+              ". Please make sure you're comfortable with these themes before continuing.";
+            warningDialog.showModal();
+          });
+        });
+      }
+    });
+
+    function categoriesFor(title, description) {
+      const text = (title + " " + description).toLowerCase();
+      const categories = [];
+      if (text.includes("sonic")) categories.push("sonic");
+      if (/poppy|bendy|horror|exe|undertale|garten|capuchin|happyhills|doki doki/.test(text)) categories.push("horror");
+      if (/deltarune|undertale|doki doki|story mode|poppy/.test(text)) categories.push("rpg");
+      if (/sonic|mario|cuphead|baldi/.test(text)) categories.push("platformer");
+      if (text.includes("minecraft")) categories.push("minecraft");
+      if (!categories.length) categories.push("other");
+      return categories;
+    }
+
+    const gameDetailsDialog = document.getElementById("gameDetailsDialog");
+    const detailsTitle = document.getElementById("detailsTitle");
+    const detailsImage = document.getElementById("detailsImage");
+    const detailsMeta = document.getElementById("detailsMeta");
+    const detailsDescription = document.getElementById("detailsDescription");
+    const detailsWarnings = document.getElementById("detailsWarnings");
+    const detailsNotes = document.getElementById("detailsNotes");
+    const detailsPlay = document.getElementById("detailsPlay");
+    const detailsReport = document.getElementById("detailsReport");
+    let activeDetailsCard = null;
+
+    function openGamePage(card) {
+      const title = card.querySelector("h2")?.textContent.trim() || "Game Details";
+      const cover = card.querySelector(".card-image, .game-cover");
+      const creator = card.querySelector(".creator-label")?.textContent.trim() || "";
+      const paragraphs = Array.from(card.querySelectorAll(":scope > p"))
+        .map(p => p.textContent.trim()).filter(Boolean);
+      const report = card.querySelector("a.report-link");
+      const playLink = Array.from(card.querySelectorAll("a")).find(link =>
+        !link.classList.contains("report-link") && /play|launch|open/i.test(link.textContent)
+      );
+      const params = new URLSearchParams({
+        title,
+        description: paragraphs.shift() || "Game information has not been added yet.",
+        notes: paragraphs.join("\n\n"),
+        image: cover?.currentSrc || cover?.src || "",
+        creator,
+        warnings: (contentAdvisories[title] || []).join("|"),
+        play: playLink?.href || "",
+        playTarget: playLink?.target || "",
+        report: report?.href || "",
+        categories: categoriesFor(title, card.querySelector("p")?.textContent || "").join("|"),
+        strongWarning: String(strongContentWarnings.has(title))
+      });
+      window.location.href = "game.html?" + params.toString();
+    }
+
+    // Researched facts are kept separate from the browser-port listing so credits stay accurate.
+    const researchedGameInfo = {
+      "Sonic Maker Online": { developer:"Aurora_Digital_", genre:"2D platformer · Level editor · Fan prototype", gameplay:"A Classic Sonic-style level-building prototype. Place terrain tiles and decorations, rotate or erase pieces, work across three layers, switch themes, and test the stage with Sonic. The creator marks the project canceled and unfinished, so some features may be rough or incomplete.", source:"Creator's itch.io page", url:"https://aurora-digital.itch.io/sonicmaker" },
+      "Super Mario 127": { developer:"Solarshine Studios (fan-made; not affiliated with Nintendo)", genre:"2D platformer · Exploration · Level editor", gameplay:"A fan-made sequel to Super Mario 63 that blends ideas from 3D Mario into a 2D adventure. Explore large levels, complete missions, collect Shine Sprites and Star Coins, use F.L.U.D.D., play as Mario or Luigi, and create and share custom levels.", source:"Official Super Mario 127 project page", url:"https://solarshine-studios.itch.io/super-mario-127" },
+      "Sonic Time Twisted Web Port": { developer:"Elmisterioso Teams Productions (original fangame)", genre:"2D platformer · Sonic fangame", gameplay:"A classic-style Sonic adventure featuring Sonic, Tails, and Knuckles. It includes time travel between past and future versions of stages, special stages, elemental shields, and boss fights.", source:"Original game's creator page", url:"https://elmisterioso-team-games.itch.io/sonic-time-twisted" },
+      "Sonic Robo Blast 2 Web": { developer:"Sonic Team Junior (original fangame)", genre:"3D platformer · Open-source fangame", gameplay:"A 3D Sonic fangame inspired by the Genesis-era games. The web edition brings its high-speed levels, enemies, and exploration to a browser; the web port is a separate project from the original game.", source:"SRB2 official website", url:"https://www.srb2.org/" },
+      "Sonic Mania Plus Web": { developer:"Original game: Christian Whitehead, Headcannon, PagodaWest Games, with Sonic Team", genre:"2D platformer", gameplay:"A modern take on classic 2D Sonic. Race through colorful zones, build momentum, collect rings and Chaos Emeralds, battle bosses, and play as characters with different abilities. The Plus edition adds Mighty, Ray, and Encore Mode.", source:"Netflix game overview", url:"https://www.netflix.com/tudum/articles/sonic-mania-plus-mobile-game-news" },
+      "Sonic CD Web": { developer:"Original game: SEGA", genre:"2D platformer", gameplay:"Sonic travels to Little Planet to stop Dr. Eggman and Metal Sonic. Its signature mechanic lets Sonic travel between the past, present, and future of each stage, changing the future by acting in the past.", source:"SEGA online manual", url:"https://manuals.sega.com/origins/en/" },
+      "Cuphead Web": { developer:"Studio MDHR", genre:"Run-and-gun · Boss-rush platformer", gameplay:"A hand-drawn action game built around challenging one-on-one boss battles, precise movement, shooting, and pattern-reading. It also includes platforming stages and a world map to explore.", source:"Studio MDHR: What kind of game is Cuphead?", url:"https://studiomdhr.com/what-kind-of-game-is-cuphead/" },
+      "Baldi's Basics Plus": { developer:"Basically Games", genre:"First-person stealth · Roguelike horror", gameplay:"A parody of 1990s educational software that turns into a tense hide-and-seek challenge. Collect notebooks while avoiding Baldi, use items and strategy, and adapt to randomized school layouts, characters, and events.", source:"Basically Games official website", url:"https://www.basicallygames.com/" },
+      "Bendy and the Ink Machine Web": { developer:"Joey Drew Studios", genre:"First-person puzzle-action horror", gameplay:"You play as Henry, a former animator returning to an abandoned animation studio. Explore its eerie cartoon world, solve puzzles, face hostile ink creatures, and try to escape the Ink Demon.", source:"Joey Drew Studios official game page", url:"https://joeydrewstudios.com/batim" },
+      "Undertale Yellow Web": { developer:"Team Undertale Yellow (fan game)", genre:"RPG · Adventure", gameplay:"A fan-made prequel to UNDERTALE following Clover, a human who explores the Underground. Encounters use bullet-dodging battles, and player choices shape the route and outcome of the story.", source:"Undertale Yellow press kit", url:"https://www.igdb.com/games/undertale-yellow/presskit" },
+      "Sonic and the Fallen Star": { developer:"StarDrop and Hollie Taylor (fan game)", genre:"2D platformer · Sonic fangame", gameplay:"An original 2D Sonic adventure with new zones, music, characters, enemies, and boss fights. It also features cutscenes between zones and special stages.", source:"NME feature on the fan game", url:"https://www.nme.com/news/gaming-news/sonic-and-the-fallen-star-is-a-complete-2d-fan-game-inspired-by-sonic-mania-3260615" },
+      "Doki Doki Literature Club! Web": { developer:"Team Salvato", genre:"Visual novel · Psychological horror", gameplay:"A story-focused visual novel about joining a school literature club and getting to know its members. Its cheerful presentation hides darker psychological-horror themes; content advisories are important before playing.", source:"Team Salvato official game page", url:"https://teamsalvato.itch.io/ddlc" },
+      "Garten of Banban 1": { developer:"Euphoric Brothers", genre:"First-person adventure · Horror", gameplay:"Explore the abandoned Banban's Kindergarten, investigate why everyone disappeared, encounter its mascot characters, and use a flying drone to help navigate the facility.", source:"Euphoric Brothers official website", url:"https://www.euphoricbrothers.com/" },
+      "Minecraft: Story Mode Web": { developer:"Telltale Games, with Mojang", genre:"Episodic narrative adventure", gameplay:"A story-driven Minecraft adventure focused on dialogue choices, exploration, puzzles, and quick-time action sequences. Decisions can influence later story events.", source:"Telltale Games official page", url:"https://telltale.com/minecraft-story-mode/" },
+      "Minecraft: Story Mode Web — Alternate Port": { developer:"Telltale Games, with Mojang", genre:"Episodic narrative adventure", gameplay:"A story-driven Minecraft adventure focused on dialogue choices, exploration, puzzles, and quick-time action sequences. Decisions can influence later story events.", source:"Telltale Games official page", url:"https://telltale.com/minecraft-story-mode/" },
+      "Sonic Classic Heroes": { developer:"Flamewing and MainMemory (fan project)", genre:"16-bit platformer · Sonic fangame", gameplay:"A fan-made Genesis-style Sonic game built around a team of three characters. Sonic, Tails, and Knuckles can work together, combining their abilities while exploring classic-style side-scrolling stages.", source:"Sonic Classic Heroes overview", url:"https://emugamers.com/games/sonic-classic-heroes" },
+      "Sonic Triple Trouble 16-bit Web": { developer:"Noah N. Copeland / community contributors (fan game)", genre:"16-bit platformer · Sonic fangame", gameplay:"A fan-made reimagining of Sonic Triple Trouble with 16-bit visuals and gameplay inspired by the classic Genesis Sonic titles. This is a third-party project, not a Hedge-made game.", source:"Project web port", url:"https://sonic-triple-trouble-16-bit-webport.pages.dev/" },
+      "DELTARUNE Chapters 1–4 Web": { developer:"tobyfox", genre:"Chapter-based RPG · Bullet-dodging battles", gameplay:"A parallel-story RPG to UNDERTALE. Explore a mysterious world with a growing cast, then fight or spare enemies through turn-based encounters that include real-time bullet-dodging sections.", source:"DELTARUNE on Steam", url:"https://store.steampowered.com/app/1671210/DELTARUNE/" },
+      "DELTARUNE Web": { developer:"tobyfox", genre:"Chapter-based RPG · Bullet-dodging battles", gameplay:"A parallel-story RPG to UNDERTALE. Explore a mysterious world with a growing cast, then fight or spare enemies through turn-based encounters that include real-time bullet-dodging sections.", source:"DELTARUNE on Steam", url:"https://store.steampowered.com/app/1671210/DELTARUNE/" },
+      "UNDERTALE Web": { developer:"tobyfox", genre:"RPG · Story adventure", gameplay:"An underground journey where you encounter monsters and decide how to handle them. Battles combine menu choices with real-time bullet-dodging, and the story reacts to how you treat the characters you meet.", source:"UNDERTALE official website", url:"https://undertale.com/" },
+      "UNDERTALE Web — Orchard Port": { developer:"Original game: tobyfox · Third-party web port", genre:"Chapter-based RPG · Bullet-dodging battles", gameplay:"A fan-made browser version of DELTARUNE hosted on Orchard. DELTARUNE is a parallel-story RPG where players explore a mysterious world and battle through turn-based encounters with real-time bullet-dodging sections.", source:"DELTARUNE official website", url:"https://deltarune.com/" },
+      "Poppy Playtime: Chapter 6 — A Better Place": { developer:"Hedge Web Arcade project · fan-made / unofficial", genre:"First-person horror-adventure · Fan project", gameplay:"This is an unofficial fan-made web project, not an official Mob Entertainment chapter. Its own story and features are described by the Hedge Web Arcade listing; official Poppy Playtime is a survival-horror series set in the abandoned Playtime Co. toy factory.", source:"Official Poppy Playtime franchise overview", url:"https://www.mobentertainment.com/poppy-playtime" },
+      "Sonic 3 A.I.R. Web": { developer:"Eukaryot and Sonic 3 A.I.R. contributors (fan remaster)", genre:"2D platformer · Widescreen remaster", gameplay:"An unofficial widescreen remaster of Sonic 3 & Knuckles, with expanded display options and community-created scripts. The project does not include the original game data; a compatible Sonic 3 & Knuckles ROM is required for the full project.", source:"Sonic 3 A.I.R. official website", url:"https://sonic3air.org/" },
+      "Capuchin Web": { developer:"Original VR game: Banana Analytics, LLC", genre:"VR multiplayer · Action-adventure", gameplay:"A hand-driven movement game where you play as a capuchin monkey, explore environments, and move around with your hands. The original release is designed for VR; this arcade entry is a browser port, so its controls and compatibility may differ.", source:"Capuchin on Steam", url:"https://store.steampowered.com/app/2767950/Capuchin/" },
+      "Happyhills Homicide 1": { developer:"Copperbolt", genre:"2D pixel-art horror · Stealth · Puzzle", gameplay:"A dark, retro-styled slasher game set across a series of varied levels. It mixes stealth, action, horror, puzzle-solving, and detective segments. The original game contains graphic violence and gore.", source:"The Happyhills Homicide on Steam", url:"https://store.steampowered.com/app/3278760/" },
+      "Sonic 1 Forever + Sonic 2 Absolute Web": { developer:"Team Forever (fan projects)", genre:"2D platformers · Sonic fan projects", gameplay:"A pair of unofficial enhanced fan projects based on the original Sonic the Hedgehog and Sonic the Hedgehog 2. They are not affiliated with SEGA. The web listing notes that required game data files must be supplied separately.", source:"Team Forever project site", url:"https://teamforeveronline.wixsite.com/home" },
+
+      "Scratch": { developer:"Scratch Foundation and MIT Media Lab origins", genre:"Creative platform · Visual programming · Community", gameplay:"Scratch is a browser-based creative community where people build interactive stories, animations, and games by snapping together visual code blocks. Projects can be remixed, shared, and explored without needing to write traditional code.", source:"Scratch official website", url:"https://scratch.mit.edu/about" },
+      "CodeTorch": { developer:"CodeTorch project team", genre:"Creative coding · Game development · Visual programming", gameplay:"CodeTorch is a creative coding platform for making interactive projects. It supports block-based coding as well as working with web technologies such as HTML, CSS, and JavaScript, making it a place to experiment with games and animations.", source:"CodeTorch", url:"https://codetorch.net/" },
+      "Sonic Time Twisted Web — Yuriko Runner": { developer:"Elmisterioso Teams Productions (original game); Yuriko hosts this separate browser runner", genre:"2D platformer · Sonic fangame · Time travel", gameplay:"This is a third-party browser version of Sonic Time Twisted, separate from the Hedge Web Port. The original fangame is a classic-style Sonic adventure built around traveling between past and future versions of stages, with multiple playable characters, special stages, and boss encounters.", source:"Original game's creator page", url:"https://elmisterioso-team-games.itch.io/sonic-time-twisted" },
+      "Sonic 1 Web": { developer:"Original game: SEGA · 2013 mobile remaster: Christian Whitehead · Browser port: third party", genre:"2D platformer · Retro Engine remaster", gameplay:"This browser version is based on the 2013 mobile remaster of Sonic the Hedgehog, not a straight browser release of the 1991 original. Play through the classic zones with the remaster's widescreen presentation and updated Retro Engine version. This arcade entry is a third-party browser port, not a Hedge-made project.", source:"SEGA · 2013 mobile remaster", url:"https://hedgeplays2.github.io/sonic-1-jsdlivr/" },
+      "Sonic 2 Web Port": { developer:"Original game: SEGA · 2013 mobile remaster: Christian Whitehead · Browser port: third party", genre:"2D platformer · Retro Engine remaster", gameplay:"This browser version is based on the 2013 mobile remaster of Sonic the Hedgehog 2. Race through the zones as Sonic, with Tails alongside, use the Spin Dash, tackle the special stages, and take on the Death Egg. This arcade entry is a third-party browser port, not a Hedge-made project.", source:"SEGA · 2013 mobile remaster", url:"https://hedgeplays2.github.io/Sonic2-Web-Port/" },
+      "DELTARUNE Web — Orchard Port": { developer:"Original game: tobyfox · Orchard is a third-party browser port", genre:"Chapter-based RPG · Bullet-dodging battles", gameplay:"A browser port of DELTARUNE, a parallel-story RPG from tobyfox. Explore the Dark World with Kris, Susie, and Ralsei, meet unusual characters, and resolve encounters through turn-based choices mixed with real-time bullet-dodging. This is a separate third-party port.", source:"DELTARUNE official website", url:"https://deltarune.com/" },
+      "Backrooms Web": { developer:"Third-party project; hosted in the HedgePlays2 collection", genre:"First-person horror · Exploration · Survival", gameplay:"A browser-based Backrooms experience built around exploring unsettling, maze-like spaces. The Backrooms setting is known for its empty fluorescent-lit rooms, confusing corridors, and unsettling atmosphere. Exact mechanics and content can vary by build.", source:"Backrooms Web project repository", url:"https://github.com/HedgePlays2/Backrooms-Web" },
+      "Baldi's Basics Plus Web": { developer:"Original game: Basically Games · Browser port: third party", genre:"First-person stealth · Roguelike horror · Comedy", gameplay:"Explore a strange school, collect notebooks, and avoid Baldi and the other characters while navigating randomized layouts and changing events. Baldi's Basics Plus combines stealth, item use, procedural runs, and deliberately odd educational-game parody. The arcade entry is a browser version.", source:"Basically Games official website", url:"https://www.basicallygames.com/" },
+      "Super Mario 64 Web": { developer:"Original game: Nintendo · Browser port by Andrew Nakas", genre:"3D platformer · Collectathon", gameplay:"Mario explores Princess Peach's Castle and enters paintings to travel through 3D worlds. Collect Power Stars, discover secret areas, overcome platforming challenges, and use Mario's jumps and movement abilities to reach new parts of the castle.", source:"Nintendo game overview", url:"https://www.nintendo.com/us/store/products/super-mario-3d-all-stars-switch/" },
+      "Super Mario Galaxy Web": { developer:"Original game: Nintendo · Browser port: third party", genre:"3D platformer · Space adventure", gameplay:"Mario travels across galaxies, exploring planetoids, collecting Power Stars, and using gravity-based movement to run around tiny worlds and launch between celestial locations. This arcade entry is a third-party browser port of Nintendo's game.", source:"Nintendo game overview", url:"https://www.nintendo.com/us/store/products/super-mario-3d-all-stars-switch/" },
+      "Sonic Megamix V5.0 Web": { developer:"Team Megamix / community fangame developers · Web build hosted by Hedge", genre:"2D platformer · Sonic fangame · ROM-hack style", gameplay:"Sonic Megamix is a fan-made reworking of classic 16-bit Sonic gameplay, with redesigned stages, new visual touches, and multiple playable characters depending on the build. This arcade entry is a community project hosted by Hedge, not an original Hedge game.", source:"Sonic Megamix project archive", url:"https://info.sonicretro.org/Sonic_the_Hedgehog_Megamix" },
+      "Sonic.EXE Web": { developer:"Community horror project based on the Sonic.EXE creepypasta · Hosted by Hedge", genre:"2D horror · Creepypasta · Sonic fan game", gameplay:"A horror-themed Sonic fan project inspired by the Sonic.EXE internet creepypasta. It twists familiar Sonic imagery into a darker experience. Hedge's listing currently warns that this hosted build is not working reliably, so it may fail to launch.", source:"Sonic.EXE project listing", url:"https://hedgeplays2.github.io/Sonic.EXE/" },
+      "Sonic The Webhog": { developer:"Third-party WebHog project contributors", genre:"2D platformer · Sonic browser game", gameplay:"A third-party 2D Sonic browser game hosted by Hedge. It is a separate community project rather than a Hedge-developed game; the arcade listing warns that the experience may be rough.", source:"WebHog source repository", url:"https://github.com/HedgePlays2/SonicWebHog" },
+      "WebSonic": { developer:"WebSonic project contributors · Third-party engine hosted by Hedge", genre:"WebGL · 3D Sonic engine / experiment", gameplay:"A browser-based WebGL Sonic engine project. Rather than presenting it as a finished Sonic game, this entry is best understood as an interactive engine/demo project hosted in the arcade.", source:"WebSonic source repository", url:"https://github.com/HedgePlays2/WebSonic" },
+      "Sonic 1 Forever Web": { developer:"Team Forever (fan project) · Browser host: third party", genre:"2D platformer · Enhanced Sonic fan project", gameplay:"Sonic 1 Forever is an enhanced fan project based on the original Sonic the Hedgehog, with quality-of-life improvements and expanded options compared with the 1991 release. This browser entry is a third-party web host, not made by Hedge.", source:"Sonic 1 Forever browser listing", url:"https://s1f.t4ctica1yt.workers.dev/" },
+      "Sonic 2 Absolute Web": { developer:"Team Absolute (fan project) · Browser host: third party", genre:"2D platformer · Enhanced Sonic fan project", gameplay:"Sonic 2 Absolute is an enhanced fan project based on Sonic the Hedgehog 2, aiming to improve and expand the classic experience while retaining its side-scrolling platform gameplay. This browser entry is a third-party web host, not made by Hedge.", source:"Sonic 2 Absolute browser listing", url:"https://s2a.t4ctica1yt.workers.dev/" },
+      "Sonic Generations (2011) Web": { developer:"t4ctica1yt (browser port) · Original game by Sonic Team", genre:"3D platformer · Sonic browser port", gameplay:"A browser-based way to run Sonic Generations (2011). The web launcher requires the player to select their own Sonic Generations game folder before pressing Play. This is a third-party browser project, not made by Hedge.", source:"Sonic Generations Web launcher", url:"https://sonicgens2011.t4ctica1yt.workers.dev/" },
+    };
+
+    const touchControlTitles = new Set([
+      "Sonic Time Twisted Web Port",
+      "Sonic 1 Web",
+      "Sonic CD Web",
+      "Sonic Mania Plus Web",
+      "Sonic Triple Trouble 16-bit Web",
+      "Sonic 1 Forever Web",
+      "Sonic 2 Absolute Web",
+      "Happyhills Homicide 1",
+      "UNDERTALE Web"
+    ]);
+
+    function makeTouchBadge() {
+      const badge = document.createElement("span");
+      badge.className = "device-label";
+      badge.textContent = "🎮 Touch Controls";
+      badge.setAttribute("aria-label", "Touch controls available");
+      return badge;
+    }
+
+    function openGameDetails(card) {
+      activeDetailsCard = card;
+      const title = card.querySelector("h2")?.textContent.trim() || "Game Details";
+      const cover = card.querySelector(".card-image, .game-cover");
+      const creator = card.querySelector(".creator-label");
+      const advisories = contentAdvisories[title] || [];
+      const paragraphs = Array.from(card.querySelectorAll(":scope > p"))
+        .map(p => p.textContent.trim()).filter(Boolean);
+
+      detailsTitle.textContent = title;
+      detailsImage.src = cover?.src || "";
+      detailsImage.alt = cover?.alt || title + " artwork";
+      detailsImage.hidden = !cover;
+      detailsMeta.replaceChildren();
+      if (creator) {
+        const label = document.createElement("span");
+        label.className = "creator-label";
+        label.textContent = creator.textContent.trim();
+        detailsMeta.appendChild(label);
+      }
+      if (touchControlTitles.has(title)) {
+        detailsMeta.appendChild(makeTouchBadge());
+      }
+      const listingDescription = paragraphs.shift() || "Game information has not been added yet.";
+      const researched = researchedGameInfo[title];
+      detailsDescription.textContent = researched ? researched.gameplay : listingDescription;
+      const researchPanel = document.getElementById("detailsResearch");
+      researchPanel.replaceChildren();
+      if (researched) {
+        const facts = document.createElement("div");
+        facts.className = "research-facts";
+        [["Original developer", researched.developer], ["Genre", researched.genre]].forEach(([headingText, value]) => {
+          const item = document.createElement("div");
+          item.className = "research-fact";
+          const heading = document.createElement("strong");
+          heading.textContent = headingText;
+          const detail = document.createElement("span");
+          detail.textContent = value;
+          item.append(heading, detail);
+          facts.appendChild(item);
+        });
+        const source = document.createElement("a");
+        source.className = "research-source";
+        source.href = researched.url;
+        source.target = "_blank";
+        source.rel = "noopener noreferrer";
+        source.textContent = "Source: " + researched.source + " ↗";
+        researchPanel.append(facts, source);
+      } else {
+        const note = document.createElement("p");
+        note.className = "research-summary";
+        note.textContent = "More verified background information for this title is still being researched. The description above is from the Hedge Web Arcade listing.";
+        researchPanel.appendChild(note);
+      }
+      detailsWarnings.replaceChildren();
+      if (advisories.length) {
+        const heading = document.createElement("div");
+        heading.className = "details-section-title";
+        heading.textContent = "Content advisories";
+        const labels = document.createElement("div");
+        labels.className = "content-warnings";
+        advisories.forEach(item => {
+          const tag = document.createElement("span");
+          tag.className = "content-warning";
+          tag.textContent = "⚠ " + item;
+          labels.appendChild(tag);
+        });
+        detailsWarnings.append(heading, labels);
+      }
+      detailsNotes.replaceChildren();
+      if (paragraphs.length) {
+        const heading = document.createElement("div");
+        heading.className = "details-section-title";
+        heading.textContent = "Important notes";
+        const notes = document.createElement("div");
+        notes.className = "details-notes";
+        notes.textContent = paragraphs.join("\\n\\n");
+        detailsNotes.append(heading, notes);
+      }
+      const report = card.querySelector("a.report-link");
+      detailsReport.hidden = !report;
+      if (report) detailsReport.href = report.href;
+      const playLink = Array.from(card.querySelectorAll("a")).find(link =>
+        !link.classList.contains("report-link") && /play|launch|open/i.test(link.textContent)
+      );
+      detailsPlay.disabled = !playLink;
+      detailsPlay.textContent = playLink ? "▶ Play Game" : "Not Available Yet";
+      gameDetailsDialog.showModal();
+    }
+
+    // Rotate the spotlight through every library game with a real play link and artwork.
+    const featuredSpotlight = document.getElementById("featuredSpotlight");
+    const featuredCards = gameCards.filter(card => {
+      const cover = card.querySelector(".card-image, .game-cover");
+      const playLink = Array.from(card.querySelectorAll("a")).find(link =>
+        !link.classList.contains("report-link") && /play|launch|open/i.test(link.textContent)
+      );
+      return Boolean(cover && playLink);
+    });
+    const featuredTitle = document.getElementById("featuredTitle");
+    const featuredDescription = document.getElementById("featuredDescription");
+    const featuredTags = document.getElementById("featuredTags");
+    const featuredImage = document.getElementById("featuredImage");
+    const featuredPlay = document.getElementById("featuredPlay");
+    const featuredDetails = document.getElementById("featuredDetails");
+    const featuredRotationStatus = document.getElementById("featuredRotationStatus");
+    let featuredIndex = 0;
+
+    function updateFeaturedSpotlight() {
+      if (!featuredCards.length) {
+        featuredTitle.textContent = "No featured games available";
+        featuredDescription.textContent = "Add a playable game with artwork to the library to feature it here.";
+        featuredPlay.hidden = true;
+        featuredDetails.hidden = true;
+        featuredImage.hidden = true;
+        return;
+      }
+
+      const card = featuredCards[featuredIndex];
+      const title = card.querySelector("h2")?.textContent.trim() || "Featured Game";
+      const description = card.querySelector(":scope > p")?.textContent.trim() || "Play this game from the Hedge Web Arcade.";
+      const cover = card.querySelector(".card-image, .game-cover");
+      const creator = card.querySelector(".creator-label")?.textContent.trim();
+      const categories = categoriesFor(title, description);
+      const categoryLabels = {
+        sonic: "SONIC", horror: "HORROR", rpg: "RPG & STORY",
+        platformer: "PLATFORMER", minecraft: "MINECRAFT", other: "ARCADE"
+      };
+
+      featuredTitle.textContent = title;
+      featuredDescription.textContent = description;
+      featuredImage.src = cover?.src || "";
+      featuredImage.alt = title + " artwork";
+      featuredImage.hidden = !cover;
+      featuredTags.replaceChildren();
+
+      if (creator) {
+        const creatorTag = document.createElement("span");
+        creatorTag.textContent = creator.toUpperCase();
+        featuredTags.appendChild(creatorTag);
+      }
+      categories.forEach(category => {
+        const tag = document.createElement("span");
+        tag.textContent = categoryLabels[category] || category.toUpperCase();
+        featuredTags.appendChild(tag);
+      });
+
+      featuredRotationStatus.textContent = (featuredIndex + 1) + " / " + featuredCards.length;
+      featuredPlay.hidden = false;
+      featuredDetails.hidden = false;
+    }
+
+    function showNextFeaturedGame(direction = 1) {
+      if (featuredCards.length < 2) return;
+      featuredIndex = (featuredIndex + direction + featuredCards.length) % featuredCards.length;
+      updateFeaturedSpotlight();
+    }
+
+    document.getElementById("featuredPrevious").addEventListener("click", () => showNextFeaturedGame(-1));
+    document.getElementById("featuredNext").addEventListener("click", () => showNextFeaturedGame(1));
+    featuredDetails.addEventListener("click", () => {
+      const card = featuredCards[featuredIndex];
+      if (card) openGameDetails(card);
+    });
+    featuredPlay.addEventListener("click", event => {
+      event.preventDefault();
+      const card = featuredCards[featuredIndex];
+      if (!card) return;
+      const originalPlay = Array.from(card.querySelectorAll("a")).find(link =>
+        !link.classList.contains("report-link") && /play|launch|open/i.test(link.textContent)
+      );
+      if (originalPlay) originalPlay.click();
+    });
+
+    updateFeaturedSpotlight();
+    if (featuredCards.length > 1) {
+      window.setInterval(() => {
+        if (!document.hidden && !featuredSpotlight.matches(":hover") &&
+            !featuredSpotlight.contains(document.activeElement)) {
+          showNextFeaturedGame(1);
+        }
+      }, 9000);
+    }
+
+    document.getElementById("closeGameDetails").addEventListener("click", () => gameDetailsDialog.close());
+    detailsPlay.addEventListener("click", () => {
+      if (!activeDetailsCard) return;
+      const playLink = Array.from(activeDetailsCard.querySelectorAll("a")).find(link =>
+        !link.classList.contains("report-link") && /play|launch|open/i.test(link.textContent)
+      );
+      if (!playLink) return;
+      gameDetailsDialog.close();
+      playLink.click();
+    });
+
+    gameCards.forEach(card => {
+      const title = card.querySelector("h2")?.textContent.trim() || "";
+      const description = card.querySelector("p")?.textContent.trim() || "";
+      card.dataset.gameTitle = title;
+      card.dataset.categories = categoriesFor(title, description).join(" ");
+      card.dataset.recent = recentlyAddedTitles.has(title) ? "true" : "false";
+
+      if (touchControlTitles.has(title)) {
+        const heading = card.querySelector("h2");
+        if (heading) heading.insertAdjacentElement("afterend", makeTouchBadge());
+      }
+
+      const actions = document.createElement("div");
+      actions.className = "card-library-actions";
+      const favoriteButton = document.createElement("button");
+      favoriteButton.type = "button";
+      favoriteButton.className = "favorite-button";
+      function updateFavoriteButton() {
+        const active = favoriteGames.has(title);
+        favoriteButton.setAttribute("aria-pressed", String(active));
+        favoriteButton.textContent = active ? "★ Favorited" : "☆ Add to Favorites";
+        favoriteButton.setAttribute("aria-label", (active ? "Remove " : "Add ") + title + (active ? " from" : " to") + " favorites");
+      }
+      updateFavoriteButton();
+      favoriteButton.addEventListener("click", () => {
+        if (favoriteGames.has(title)) favoriteGames.delete(title);
+        else favoriteGames.add(title);
+        saveLibraryList(FAVORITES_KEY, Array.from(favoriteGames));
+        updateFavoriteButton();
+        renderAchievements();
+        filterGames();
+      });
+      actions.appendChild(favoriteButton);
+      const detailsButton = document.createElement("button");
+      detailsButton.type = "button";
+      detailsButton.className = "details-button";
+      detailsButton.textContent = "View Details";
+      detailsButton.setAttribute("aria-label", "View details for " + title);
+      detailsButton.addEventListener("click", () => openGameDetails(card));
+      actions.appendChild(detailsButton);
+      card.appendChild(actions);
+
+      const playLink = Array.from(card.querySelectorAll("a")).find(link =>
+        !link.classList.contains("report-link") && /play|launch|open/i.test(link.textContent)
+      );
+      if (playLink) {
+        playLink.addEventListener("click", () => {
+          recentlyPlayed = [title, ...recentlyPlayed.filter(item => item !== title)].slice(0, 30);
+          saveLibraryList(PLAYED_KEY, recentlyPlayed);
+          playCounts[title] = (Number(playCounts[title]) || 0) + 1;
+          try { localStorage.setItem(PLAY_COUNTS_KEY, JSON.stringify(playCounts)); } catch (error) {}
+          updateTrendingGames();
+          filterGames();
+        });
+      }
+    });
+
+    updateTrendingGames();
+    document.getElementById("viewPlayedGames").addEventListener("click", () => { setLibraryView("played"); });
+
+    const noGames = document.createElement("p");
+    noGames.className = "no-games";
+    noGames.textContent = "No games match this view. Try another search or explore the full library.";
+    noGames.setAttribute("role", "status");
+    gameGrid.appendChild(noGames);
+
+    function filterGames() {
+      const query = gameSearch.value.trim().toLowerCase();
+      const category = categoryFilter.value;
+      const recentOnly = recentToggle.getAttribute("aria-pressed") === "true";
+      let visible = 0;
+
+      gameCards.forEach(card => {
+        const title = card.dataset.gameTitle || "";
+        const matchesQuery = card.textContent.toLowerCase().includes(query);
+        const matchesCategory = category === "all" || card.dataset.categories.split(" ").includes(category);
+        const matchesRecent = !recentOnly || card.dataset.recent === "true";
+        const matchesLibraryView = libraryView === "all" ||
+          (libraryView === "favorites" && favoriteGames.has(title)) ||
+          (libraryView === "played" && recentlyPlayed.includes(title));
+        const show = matchesQuery && matchesCategory && matchesRecent && matchesLibraryView;
+        card.hidden = !show;
+        if (show) visible++;
+      });
+
+      noGames.style.display = visible ? "none" : "block";
+      gameCount.textContent = visible + " of " + gameCards.length + " games";
+      document.getElementById("favoritesCount").textContent = favoriteGames.size;
+      document.getElementById("playedCount").textContent = recentlyPlayed.length;
+    }
+
+    document.querySelectorAll(".sidebar-link[data-category]").forEach(link => {
+      link.addEventListener("click", () => {
+        categoryFilter.value = link.dataset.category;
+        document.querySelectorAll(".sidebar-link[data-category]").forEach(item => item.classList.remove("active"));
+        link.classList.add("active");
+        filterGames();
+        document.getElementById("library").scrollIntoView({ behavior: "smooth" });
+      });
+    });
+
+    document.querySelector('.sidebar-link[href="#library"]').addEventListener("click", () => {
+      categoryFilter.value = "all";
+      document.querySelectorAll(".sidebar-link[data-category]").forEach(item => item.classList.remove("active"));
+      document.querySelector('.sidebar-link[href="#library"]').classList.add("active");
+      filterGames();
+    });
+
+    gameSearch.addEventListener("input", filterGames);
+    categoryFilter.addEventListener("change", filterGames);
+    recentToggle.addEventListener("click", () => {
+      const active = recentToggle.getAttribute("aria-pressed") !== "true";
+      recentToggle.setAttribute("aria-pressed", String(active));
+      filterGames();
+    });
+
+    const libraryViewButtons = document.querySelectorAll("[data-library-view]");
+    function setLibraryView(view) {
+      libraryView = libraryView === view ? "all" : view;
+      libraryViewButtons.forEach(button => {
+        button.setAttribute("aria-pressed", String(libraryView === button.dataset.libraryView));
+      });
+      filterGames();
+      document.getElementById("library").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    libraryViewButtons.forEach(button => {
+      button.addEventListener("click", () => setLibraryView(button.dataset.libraryView));
+    });
+    filterGames();
+
+    const themeToggle = document.getElementById("themeToggle");
+
+    function updateThemeButton() {
+      if (document.body.classList.contains("dark-mode")) {
+        themeToggle.textContent = "☀️ Light Mode";
+      } else {
+        themeToggle.textContent = "🌙 Dark Mode";
+      }
+    }
+
+    if (localStorage.getItem("hedgeTheme") === "light") {
+      document.body.classList.remove("dark-mode");
+    } else {
+      document.body.classList.add("dark-mode");
+    }
+
+    updateThemeButton();
+
+    themeToggle.addEventListener("click", () => {
+      document.body.classList.toggle("dark-mode");
+
+      if (document.body.classList.contains("dark-mode")) {
+        localStorage.setItem("hedgeTheme", "dark");
+      } else {
+        localStorage.setItem("hedgeTheme", "light");
+      }
+
+      updateThemeButton();
+    });
+  </script>
+
+</body>
+</html>
